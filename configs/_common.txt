@@ -1,0 +1,4 @@
+# What every model shares (the parameters of each model are in configs/<Model>.txt; the seeds are in
+# configs/experiment.json). Same `key = value` format.
+selection = {"metric": "recall", "k": 20, "group": "overall"}
+negative_sampling = "uniform over the whole catalogue, excluding the user's train positives; one negative per train positive pair per epoch"

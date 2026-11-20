@@ -1,6 +1,6 @@
 """Two-stage protocol freeze by SHA-256 hashes (every choice is fixed BEFORE any result is seen).
 
-- Stage "base": data (configs/datasets.json, the built splits and taxonomies), base models (configs/models.json), and
+- Stage "base": data (configs/datasets.json, the built splits and taxonomies), base models (configs/<Model>.txt, configs/_common.txt), the path contract (config_path/), and
   the data, model, training, evaluation and runtime code. Required before official training (taxsem/models/train.py).
 - Stage "full": base + protocol/PROTOCOL.md + configs/experiment.json + the prior, control, selection, statistics and
   experiment code. Required before the validation sweep (sweep) and the test opening (final_test).
@@ -21,7 +21,7 @@ import sys
 from taxsem import common, runtime
 
 logger = logging.getLogger("taxsem")
-BASE_PATTERNS = ["configs/datasets.json", "configs/models.json", "taxsem/common.py", "taxsem/runtime.py",
+BASE_PATTERNS = ["configs/datasets.json", "configs/*.txt", "config_path/*.py", "taxsem/common.py", "taxsem/runtime.py",
                  "taxsem/data/*.py", "taxsem/eval/*.py", "taxsem/models/*.py", "taxsem/protocol/testlock.py",
                  "data/processed/*/split_manifest.json", "data/processed/*/taxonomy/taxonomy_manifest.json"]
 FULL_PATTERNS = BASE_PATTERNS + ["protocol/PROTOCOL.md", "configs/experiment.json", "taxsem/prior/*.py",

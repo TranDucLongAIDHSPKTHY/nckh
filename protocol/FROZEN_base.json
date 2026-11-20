@@ -1,11 +1,14 @@
 {
   "stage": "base",
-  "frozen_at": "2026-11-21T01:44:30",
-  "hash": "c58fff1ab50b8133ba8ae1bfc902353e037bae3846acee8f10879f20e3dd823a",
-  "note": "Re-frozen before any run: the first freeze hashed CRLF working copies (Windows text writes); files normalised to LF, identical to commit e263a4a",
+  "frozen_at": "2026-11-21T03:05:52",
+  "hash": "3ee171d7259b6496acdca29e7bdc1c7d3d84111e1fc85000030bde5f62d7fa84",
+  "note": "Locations moved to config_path/config_path.py (raw datasets and metadata, log, results; environment variables to relocate them); configs/models.json split into configs/LightGCN.txt, configs/SimGCL.txt and configs/_common.txt. No parameter or file value changed (checked, and pinned by a test). Made after the first 10 epochs of one run (LightGCN, amazon-book, seed 42), which is deleted and restarted from scratch after this freeze.",
   "files": {
-    "configs/datasets.json": "189473d74d3eaa9358f84d9c978b03c54e765c1b86b936f1cfc4f4ef96cee9d0",
-    "configs/models.json": "296a0d8af3c3fb3b3c8cee56bd9d54f941b964804eb4bd5263700497a0b10e44",
+    "config_path/config_path.py": "af97f2bf460d2f4149bf33d0a58bae1c30c157805c8c1295b7f9b5c5f5b76bfe",
+    "configs/_common.txt": "981d686e9378cecee2eb9b4dff813d93cd82a596560bc32814cbfc2f9b90df00",
+    "configs/datasets.json": "b30abcee5cd57bdb87b26cfc89e8f3e31c76f0e5f87e345606247fea4c00782c",
+    "configs/LightGCN.txt": "58f62caf0abd6f1f522e901e4b1ba9de9412526d74489a10c4c5991e4f73f012",
+    "configs/SimGCL.txt": "1ada675c42882fd31d479460aa910f343dfb6b1eb988dac2cfe80ebbd2de7963",
     "data/processed/amazon-book/split_manifest.json": "c62c2f73ea27845c05384c756f3b1762e4d357161cf66d0f2fa97e80f9b58aa2",
     "data/processed/amazon-book/taxonomy/taxonomy_manifest.json": "276b2de6c9fd52b6492ced3854c4358ee3cf719da030ce181fcb62aff136f49e",
     "data/processed/arts-crafts-and-sewing/split_manifest.json": "02618d2c573399dbba99637bd9b9b1e21bf78e95b4f4b03e22995e6f3cff55cd",
@@ -14,7 +17,7 @@
     "data/processed/video-games/taxonomy/taxonomy_manifest.json": "da929f84343ad214c949ea92df2fc6bc94c84e6b6390d6a3fabda8485fe2d670",
     "data/processed/video-games-10core/split_manifest.json": "d7bc6d4562d3668818a7e62ae70229d3d606594aebe9f8b143a654462d8c465c",
     "data/processed/video-games-10core/taxonomy/taxonomy_manifest.json": "6c68f269a494662b2ff443a733d5bc00d0608eee117e59d02e5b67c90b44d195",
-    "taxsem/common.py": "92727afc695b7b5a663bedbba4568f7c76aadfc9012d1ea30d413c23224b2d59",
+    "taxsem/common.py": "0e23cc83f1ee0b8f42fc753007b4430a62996e113f2010abea319b20a30dca72",
     "taxsem/data/dataset.py": "f09491a12595c17ca3efad8fd13fb7562adcddab9f67a18b778314bbbe767a32",
     "taxsem/data/export.py": "59667d50cc676b38d150d511e4bf2f8d4d8f9a8eaa35c9f255a1c8e2d5cc0145",
     "taxsem/data/interactions.py": "67f23829e769a7f97143fc316ec0b2cad9f069e99a1189f965f257bc525c7ded",
@@ -22,21 +25,26 @@
     "taxsem/data/prepare.py": "c6581fd0c3d001a99cef77b72d0073350e42ccb5bed6f657d12b67337c7918ce",
     "taxsem/data/taxonomy.py": "09ff614744ea353f6d387d408889f8efe8348f0f0f25250c60ea9d92a4c99b16",
     "taxsem/eval/evaluator.py": "b7338f58361c496e0620dfa2bd7b80f45a6a6eee5a69fcf459ccc2ea326837ab",
-    "taxsem/models/backbones.py": "8592f3a9ee72032482b8b99c51b08210343eb4f122617cc2b0b89fa3e88a4af8",
+    "taxsem/models/backbones.py": "8828d9a53dc6551aceb5d4e56619f6a47e6c7d51fa8cf1a38b39008645903ce5",
     "taxsem/models/graph.py": "17363f6de73081d7dc2e0e2de69b862f56f72d82d16bd8e2ebaab5a09a0ec556",
     "taxsem/models/lightgcn.py": "fdbe19d2019fd1252c35e0e22370d1b244eccf2326644dfeb8bd97e7223c28fc",
     "taxsem/models/losses.py": "e558965d7de51db13847ab59f64f5d34d91d8caf6629fd3e3d1e85a7cfbcf12d",
     "taxsem/models/simgcl.py": "6e8053a97cfc25d3b7eb16538c30c819f4df485b39d59b61994d735da6dc04e3",
-    "taxsem/models/train.py": "0061c4a7530cc9f59bc6fef158b0cee4865efc13540b7561c7db21e9bc303875",
-    "taxsem/models/tune.py": "db85065469ca684bd1e957997efe89848923f46ad2a1b6351d578122efcbed01",
+    "taxsem/models/train.py": "a117da02ccd6bd536b7602e1e04c9706def59e6b3f7437cd3ac456a338c5f181",
+    "taxsem/models/tune.py": "79591f01d9dab4f69f91573c888aaf63c8b97582248f04ada68b19629cf2b22a",
     "taxsem/protocol/testlock.py": "7e67a069b18cda4935b08584f6de6c2e9db41a2ad8a776913d132cce4e9ea5d5",
-    "taxsem/runtime.py": "7028c7ff6f19b76b02c00975e44dad2c1a231552a18bffb3a314dd74b3deabc6"
+    "taxsem/runtime.py": "1232fed6740e1c5de7feeffd0ed1ee42fa292953791c6133a970e84f2e4afd47"
   },
   "history": [
     {
       "frozen_at": "2026-11-21T01:43:37",
       "hash": "8e3d964cd2b6db444984b3a8010b44c2d1a3a0078c354ae2d1606b0ccb21bc72",
       "note": "Protocol approved 21/11/2026; frozen before any training run (code at commit e263a4a)"
+    },
+    {
+      "frozen_at": "2026-11-21T01:44:30",
+      "hash": "c58fff1ab50b8133ba8ae1bfc902353e037bae3846acee8f10879f20e3dd823a",
+      "note": "Re-frozen before any run: the first freeze hashed CRLF working copies (Windows text writes); files normalised to LF, identical to commit e263a4a"
     }
   ]
 }

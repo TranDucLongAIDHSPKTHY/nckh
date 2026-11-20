@@ -207,3 +207,43 @@ Before any training run or result. Stage base is unchanged (hash c58fff1a…); s
 - **Cost.** 1,156 evaluations per checkpoint (about 4.2 hours on Amazon-Book for 10 checkpoints at 1.3 s) and 24 K-means fits
   per checkpoint (main controls: 18). `scripts/run_all.sh` now prints 47 commands (was 42).
 - **Not done.** No training, sweep, selection or test was run on any view; the test split was not opened.
+
+## 21/11/2026 – Trial run of the taxonomy sensitivity path on real data
+
+After the freeze, before any official run. Video Games, one trial (smoke) checkpoint per model (3 epochs, seed 42), on the
+GPU; the test split was not opened, and the trial outputs were deleted afterwards (`log/` and `results/` are empty again;
+both freeze stages still pass).
+
+- Controls, sweep and selection ran on the variant and its three placebos (`--sensitivity`) and on the main taxonomy:
+  33 control checks per view and checkpoint passed; 18 sources per view (37 sweep rows per checkpoint with 3 weights);
+  selection at the main threshold only on the views and at the 3 thresholds on the main taxonomy (618 rows, 4 arms).
+- The test-step function (`final_test.evaluate_checkpoint`) and the sensitivity statistics (`analyze.sensitivity`) were run
+  on the VALIDATION split, into the trial folder, so that the code is exercised on real taxonomies without opening the
+  test split. Per checkpoint, the per-user arrays are about 2.4 MB per configuration (a main taxonomy with every
+  configuration, up to about 310, is therefore about 0.75 GB; a view with its 19 configurations about 46 MB), and they are
+  released after each checkpoint and view. The number of users of Video Games (50,626) is close to Amazon-Book (52,643).
+- Timing on Video Games: the sensitivity statistics took about 136 s (24 rows, 10,000 bootstrap resamples); for the three
+  datasets, about 7 minutes on top of the 20 minutes of section 12 of the protocol.
+- The coverage effect plus the effect beyond coverage equals the total change (largest error 9e-19), and the three
+  readings of the rule declared in advance all occurred, so each branch was exercised. The numbers come from 3-epoch trial
+  checkpoints and validation data: they say nothing about the research question.
+
+## 21/11/2026 – Locations in `config_path/`, one configuration file per model; first run restarted
+
+- **Change.** Every location is now defined in `config_path/config_path.py` (derived from the repository root, no absolute
+  path): the folders of the downloaded datasets and metadata (`RAW_SOURCES`, moved out of `configs/datasets.json`), `log/`
+  and `results/`; `TAXSEM_RAW_ROOT`, `TAXSEM_LOG_ROOT` and `TAXSEM_RESULT_ROOT` relocate the raw, log and result folders
+  (the built data stays in `data/processed/`, because its manifests are frozen files). `configs/models.json` was split into
+  `configs/LightGCN.txt` and `configs/SimGCL.txt` (`key = value`, the format of ID-GRec's `configure/*.txt`) and
+  `configs/_common.txt` (the selection rule). `scripts/run_all.sh` no longer writes `log/` and `results/` in the script.
+  The unused `seeds` and `seeds_note` entries of the old models file were dropped (the seeds are in `experiment.json`).
+- **No value changed.** The parameters of both models (values and types), the per-dataset override of LightGCN, the SimGCL
+  sweep, and the raw and metadata files that `datasets.json` pointed at were compared with the old files, one by one; a test
+  pins the effective parameters. No built file was regenerated.
+- **Why it concerns the freeze.** The files are in stage base, so both stages were frozen again: base 30 files, hash
+  3ee171d7…; full 56 files, hash 69772e2c… replaced by 3a031c07…. The freeze was made after the first 10 epochs of one run
+  (LightGCN, Amazon-Book, seed 42; started with the previous base hash, stopped at epoch 11 on purpose). That run was
+  deleted after the freeze and started again from scratch, so that every run kept for the study is trained under the final
+  stage base; the log of that first start was kept as `log/run_all.discarded.log` and is not part of any result.
+- **Tests.** 42 pass (new: `tests/test_config_path.py`).
+- **README** rewritten as a scientific overview (questions, method, data, safeguards, statistics, reproduction, limitations).

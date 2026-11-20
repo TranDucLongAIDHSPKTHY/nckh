@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Runs the whole frozen workflow, in the order of section 12 of protocol/PROTOCOL.md.
 # Datasets, models and seeds are read from configs/experiment.json; models with a parameter sweep
-# (configs/models.json → <model>.tuning.enabled) are tuned first.
+# (`tuning` in configs/<Model>.txt, enabled) are tuned first. The log and result folders come from
+# config_path/config_path.py: <repo>/log and <repo>/results unless TAXSEM_LOG_ROOT / TAXSEM_RESULT_ROOT are set.
 # Safe to run again after an interruption: finished runs, controls and sweep rows are skipped; an interrupted training
 # run resumes from last_model.pt. The test split is opened only after the selection of every dataset is finished.
 # The taxonomy sensitivity taxonomies (python -m taxsem.experiments.build_sensitivity_taxonomy) are built before the freeze.
 #
-#   mkdir -p log && bash scripts/run_all.sh >> log/run_all.log 2>&1     # the real run (both protocol stages must be frozen)
+#   mkdir -p "${TAXSEM_LOG_ROOT:-log}" && bash scripts/run_all.sh >> "${TAXSEM_LOG_ROOT:-log}/run_all.log" 2>&1
+#                                                      # the real run (both protocol stages must be frozen)
 #   DRY_RUN=1 bash scripts/run_all.sh                    # print the commands only, run nothing
 #   DEVICE=cpu bash scripts/run_all.sh                   # device: auto (default: GPU if available, otherwise CPU)
 set -euo pipefail
@@ -18,7 +20,9 @@ config() { python -c "import json; c = json.load(open('configs/$1.json', encodin
 read -r -a DATASETS <<< "$(config experiment "print(' '.join(c['datasets']))")"
 read -r -a MODELS <<< "$(config experiment "print(' '.join(c['models']))")"
 read -r -a SEEDS <<< "$(config experiment "print(' '.join(str(s) for s in c['seeds']))")"
-read -r -a TUNED <<< "$(config models "print(' '.join(m for m in c if isinstance(c[m], dict) and c[m].get('tuning', {}).get('enabled')))")"
+read -r -a TUNED <<< "$(python -c "import sys; from taxsem import common; print(' '.join(m for m in sys.argv[1:] if (common.load_model_config(m).get('tuning') or {}).get('enabled')))" "${MODELS[@]}" | tr -d '')"
+LOG_DIR="$(python -c "from taxsem import common; print(common.LOG_DIR.as_posix())" | tr -d '')"
+RESULT_DIR="$(python -c "from taxsem import common; print(common.RESULT_DIR.as_posix())" | tr -d '')"
 
 step() { echo "$(date '+%Y-%m-%d %H:%M:%S') | INFO | run_all | $*"; }
 run() {
@@ -40,7 +44,7 @@ done
 # 1. Base models
 for ds in "${DATASETS[@]}"; do
   for model in "${MODELS[@]}"; do
-    if is_tuned "$model" && [ ! -f "log/$model/$ds/tuning.json" ]; then
+    if is_tuned "$model" && [ ! -f "$LOG_DIR/$model/$ds/tuning.json" ]; then
       step "Tune: dataset=$ds model=$model"
       run python -m taxsem.models.tune --dataset "$ds" --model "$model" --device "$DEVICE"
     fi
@@ -71,7 +75,7 @@ run python -m taxsem.experiments.select_configs --sensitivity
 
 # 4. Test, opened once per dataset (the taxonomy sensitivity variant and its placebos are scored in the same opening)
 for ds in "${DATASETS[@]}"; do
-  if [ -f "results/$ds/test_manifest.json" ]; then
+  if [ -f "$RESULT_DIR/$ds/test_manifest.json" ]; then
     step "Skip Test: dataset=$ds (already opened)"
   else
     step "Test: dataset=$ds"

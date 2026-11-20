@@ -1,4 +1,7 @@
-"""Paths, configuration, atomic file writes and hashing shared by the whole codebase."""
+"""Paths, configuration, atomic file writes and hashing shared by the whole codebase.
+
+Locations are defined in config_path/config_path.py and re-exported here under the names the code uses (ROOT, LOG_DIR,
+...); the code reads them from this module at call time, so a test can redirect one by assigning the attribute."""
 
 import hashlib
 import json
@@ -6,19 +9,57 @@ import os
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG_DIR = ROOT / "configs"
-DATA_DIR = ROOT / "data"
-PROCESSED_DIR = DATA_DIR / "processed"
-LOG_DIR = ROOT / "log"
-RESULT_DIR = ROOT / "results"
-PROTOCOL_DIR = ROOT / "protocol"
-REPORT_DIR = ROOT / "report"
+from config_path import config_path as paths
+
+ROOT = paths.PROJECT_ROOT
+CONFIG_DIR = paths.CONFIG_DIR
+DATA_DIR = paths.DATA_DIR
+PROCESSED_DIR = paths.PROCESSED_DIR
+LOG_DIR = paths.LOG_DIR
+RESULT_DIR = paths.RESULT_DIR
+PROTOCOL_DIR = paths.PROTOCOL_DIR
+REPORT_DIR = paths.REPORT_DIR
 
 
 def load_config(name):
     """Read configs/<name>.json."""
     return json.loads((CONFIG_DIR / "{}.json".format(name)).read_text(encoding="utf-8"))
+
+
+def read_settings(path):
+    """Read a `key = value` file (the format of ID-GRec's configure/*.txt): one setting per line; blank lines and lines
+    starting with # are ignored. A value is a JSON literal (a number, a quoted string, a list, a one-line object,
+    true/false); anything else is kept as a plain string. A key given twice is an error."""
+    settings = {}
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        text = line.strip()
+        if not text or text.startswith("#"):
+            continue
+        if "=" not in text:
+            raise ValueError("{}:{}: expected `key = value`".format(path, number))
+        key, value = (part.strip() for part in text.split("=", 1))
+        if key in settings:
+            raise ValueError("{}:{}: {} is given twice".format(path, number, key))
+        try:
+            settings[key] = json.loads(value)
+        except ValueError:
+            settings[key] = value
+    return settings
+
+
+def model_config_path(model):
+    """configs/<model>.txt (one file per model)."""
+    return CONFIG_DIR / "{}{}".format(model, paths.MODEL_CONFIG_SUFFIX)
+
+
+def load_model_config(model):
+    """The settings of one model: parameters, tuning, per-dataset overrides (configs/<model>.txt)."""
+    return read_settings(model_config_path(model))
+
+
+def load_model_common():
+    """What every model shares: the checkpoint selection rule, the negative sampling (configs/_common.txt)."""
+    return read_settings(CONFIG_DIR / paths.MODEL_COMMON_FILE)
 
 
 def resolve_path(value, config=None):
@@ -29,10 +70,16 @@ def resolve_path(value, config=None):
 
 
 def dataset_config(name):
+    """(configs/datasets.json, the entry of `name`). The raw and metadata paths of the entry come from
+    config_path/config_path.py; a dataset that is not listed there may declare its own in configs/datasets.json."""
     config = load_config("datasets")
     if name not in config["datasets"]:
         raise KeyError("Dataset {} is not declared in configs/datasets.json".format(name))
-    return config, config["datasets"][name]
+    spec = dict(config["datasets"][name])
+    sources = paths.raw_sources(name)
+    if sources is not None:
+        spec.update(sources)
+    return config, spec
 
 
 def processed_dir(dataset):

@@ -81,13 +81,16 @@ class NegativeSampler:
 
 
 def model_config(model_name, overrides, dataset=None):
-    config = common.load_config("models")
-    params = {k: v for k, v in config[model_name].items() if k not in ("tuning", "final_vector")}
-    params.update(config.get("dataset_overrides", {}).get(dataset, {}).get(model_name, {}))
+    """(what every model shares, the parameters of `model_name`): configs/_common.txt and configs/<model_name>.txt, with
+    the overrides of the dataset and then those given on the command line."""
+    config = common.load_model_common()
+    spec = common.load_model_config(model_name)
+    params = {k: v for k, v in spec.items() if k not in ("tuning", "final_vector", "dataset_overrides")}
+    params.update(spec.get("dataset_overrides", {}).get(dataset, {}))
     for item in overrides or []:
         key, value = item.split("=", 1)
         if key not in params:
-            raise KeyError("Parameter {} is not in configs/models.json[{}]".format(key, model_name))
+            raise KeyError("Parameter {} is not in configs/{}.txt".format(key, model_name))
         params[key] = type(params[key])(json.loads(value)) if not isinstance(params[key], str) else value
     return config, params
 
@@ -305,7 +308,7 @@ def main(argv=None):
         problems = freeze.check("base")
         if problems:
             raise SystemExit("Stage base is not frozen or has changed: {}. Run: python -m taxsem.protocol.freeze "
-                             "--stage base --freeze (after configs/datasets.json and configs/models.json are approved)".format(
+                             "--stage base --freeze (after configs/datasets.json and the model files configs/<Model>.txt are approved)".format(
                                  "; ".join(problems)))
     tag = "smoke" if args.smoke else args.tag
     overrides = list(args.set)
@@ -317,7 +320,7 @@ def main(argv=None):
             if any(item.split("=", 1)[0] == name for item in overrides):
                 raise SystemExit("{} was chosen by tuning ({}); it is not overridden in a main run".format(name, value))
             overrides.append("{}={}".format(name, value))
-            tuning_seed = int(common.load_config("models")[args.model]["tuning"]["seed"])
+            tuning_seed = int(common.load_model_config(args.model)["tuning"]["seed"])
             if args.seed == tuning_seed and reuse_tuning_run(args.dataset, args.model, args.seed, tune_tag):
                 return 0
     train(args.dataset, args.model, args.seed, tag, overrides, args.smoke, args.device)

@@ -1,5 +1,5 @@
 {
-  "_comment": "Datasets. Relative paths are taken from the repository root.",
+  "_comment": "Datasets. The locations of the raw files and of the category metadata are in config_path/config_path.py (RAW_SOURCES), not here.",
   "split": {
     "algorithm": "per-user-shuffle-70-10-20",
     "ratios": {
@@ -26,18 +26,7 @@
     "amazon-book": {
       "source": "lightgcn_public",
       "description": "Public Amazon-Book release of LightGCN (He et al., 2020): train + test merged, then re-split 70/10/20",
-      "raw": {
-        "train": "data/raw/amazon-book/train.txt",
-        "test": "data/raw/amazon-book/test.txt",
-        "item_list": "data/raw/amazon-book/item_list.txt",
-        "user_list": "data/raw/amazon-book/user_list.txt"
-      },
       "root_category": "Books",
-      "metadata": {
-        "2014": "data/raw/amazon-book/metadata/meta_Books_2014.json",
-        "2018": "data/raw/amazon-book/metadata/meta_Books_2018.json",
-        "2023": "data/raw/amazon-book/metadata/meta_Books_2023.jsonl"
-      },
       "minimum_degree": 10,
       "metadata_policy": {
         "releases": [
@@ -52,15 +41,7 @@
     "video-games": {
       "source": "amazon_2018_5core",
       "description": "Amazon Review Data 2018 (Ni et al.), file Video_Games_5.json.gz: iterative 5-core, then 70/10/20",
-      "raw": {
-        "reviews": "data/raw/video-games/Video_Games_5.json.gz"
-      },
       "root_category": "Video Games",
-      "metadata": {
-        "2014": "data/raw/video-games/metadata/meta_Video_Games_2014.json.gz",
-        "2018": "data/raw/video-games/metadata/meta_Video_Games_2018.json.gz",
-        "2023": "data/raw/video-games/metadata/meta_Video_Games_2023.jsonl.gz"
-      },
       "minimum_degree": 5,
       "metadata_policy": {
         "releases": [
@@ -75,15 +56,7 @@
     "video-games-10core": {
       "source": "amazon_2018_5core",
       "description": "Video Games filtered to 10-core – ONLY to explain the 5-core choice (not used in experiments)",
-      "raw": {
-        "reviews": "data/raw/video-games/Video_Games_5.json.gz"
-      },
       "root_category": "Video Games",
-      "metadata": {
-        "2014": "data/raw/video-games/metadata/meta_Video_Games_2014.json.gz",
-        "2018": "data/raw/video-games/metadata/meta_Video_Games_2018.json.gz",
-        "2023": "data/raw/video-games/metadata/meta_Video_Games_2023.jsonl.gz"
-      },
       "minimum_degree": 10,
       "role": "explanation_only",
       "metadata_policy": {
@@ -99,15 +72,7 @@
     "arts-crafts-and-sewing": {
       "source": "amazon_2018_5core",
       "description": "Amazon Review Data 2018 (Ni et al.), file Arts_Crafts_and_Sewing_5.json.gz: iterative 5-core, then 70/10/20",
-      "raw": {
-        "reviews": "data/raw/arts-crafts-and-sewing/Arts_Crafts_and_Sewing_5.json.gz"
-      },
       "root_category": "Arts, Crafts & Sewing",
-      "metadata": {
-        "2014": "data/raw/arts-crafts-and-sewing/metadata/meta_Arts_Crafts_and_Sewing_2014.json",
-        "2018": "data/raw/arts-crafts-and-sewing/metadata/meta_Arts_Crafts_and_Sewing_2018.json",
-        "2023": "data/raw/arts-crafts-and-sewing/metadata/meta_Arts_Crafts_and_Sewing_2023.jsonl"
-      },
       "minimum_degree": 5,
       "metadata_policy": {
         "releases": [

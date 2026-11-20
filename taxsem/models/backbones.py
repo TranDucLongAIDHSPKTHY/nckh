@@ -9,7 +9,7 @@ from taxsem.models.simgcl import SimGCL
 
 MODELS = {"LightGCN": LightGCN, "SimGCL": SimGCL}
 LOSS_NAMES = {"LightGCN": ("bpr", "reg"), "SimGCL": ("bpr", "reg", "ssl")}
-# parameter names in configs/models.json -> configuration keys of ID-GRec
+# parameter names in configs/<Model>.txt -> configuration keys of ID-GRec
 IDGREC_KEYS = {"embedding_size": "embedding_size", "layers": "GCN_layer", "reg_lambda": "reg_lambda",
                "learning_rate": "learn_rate", "batch_size": "batch_size", "ssl_lambda": "ssl_lambda",
                "epsilon": "epsilon", "temperature": "temperature"}

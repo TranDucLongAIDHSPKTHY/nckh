@@ -1,4 +1,4 @@
-"""Base-model parameter sweep on VALIDATION (configs/models.json → <model>.tuning), with the seed tuning.seed only.
+"""Base-model parameter sweep on VALIDATION (configs/<Model>.txt → tuning), with the seed tuning.seed only.
 
     python -m taxsem.models.tune --dataset amazon-book --model SimGCL
 
@@ -32,7 +32,7 @@ def tune_tag(name, value):
 
 def chosen_value(dataset, model):
     """(parameter name, chosen value, tag of the tuning run), or None when the model has no tuning."""
-    spec = common.load_config("models")[model].get("tuning")
+    spec = common.load_model_config(model).get("tuning")
     if not spec or not spec.get("enabled"):
         return None
     path = tuning_path(dataset, model)
@@ -44,7 +44,7 @@ def chosen_value(dataset, model):
 
 
 def run(dataset, model, device=None):
-    spec = common.load_config("models")[model]["tuning"]
+    spec = common.load_model_config(model)["tuning"]
     (name, grid), = spec["grid"].items()
     seed = int(spec["seed"])
     handler = runtime.add_file_handler(common.LOG_DIR / model / dataset / "tuning.log")

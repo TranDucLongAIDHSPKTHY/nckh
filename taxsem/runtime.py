@@ -83,9 +83,11 @@ def git_state():
 
 
 def code_hash():
-    """SHA-256 over all source code (taxsem/**/*.py) and configuration (configs/*.json), in path order."""
+    """SHA-256 over all source code (taxsem/**/*.py, config_path/*.py) and configuration (configs/*.json, configs/*.txt),
+    in path order."""
     digest = hashlib.sha256()
-    files = sorted(list((common.ROOT / "taxsem").rglob("*.py")) + list((common.ROOT / "configs").glob("*.json")))
+    files = sorted(list((common.ROOT / "taxsem").rglob("*.py")) + list((common.ROOT / "config_path").glob("*.py"))
+                   + list((common.ROOT / "configs").glob("*.json")) + list((common.ROOT / "configs").glob("*.txt")))
     for path in files:
         digest.update(path.relative_to(common.ROOT).as_posix().encode("utf-8"))
         digest.update(path.read_bytes())

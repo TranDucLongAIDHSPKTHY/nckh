@@ -1,92 +1,191 @@
 # The role of taxonomy semantics in representation learning for graph-based recommendation
 
-A controlled evaluation codebase: a prior built from the product taxonomy is applied to the frozen item vectors of
-LightGCN and SimGCL, and compared with shuffled taxonomies, K-means, a global prototype and the vector-norm control D11.
+A pre-registered, controlled evaluation of whether the **semantics** of a product taxonomy carry information that a
+graph-based recommender does not already encode in its item vectors. A prior built from the taxonomy is applied to the
+frozen item vectors of LightGCN and SimGCL and compared with controls that remove, one at a time, each alternative
+explanation of a gain.
 
-Principles built into the code:
-- everything is chosen on validation;
-- the test split is locked and opened once;
-- the protocol is frozen by hashes;
-- one dataset is kept "unseen".
+**Status.** The protocol is frozen by SHA-256 hashes (`protocol/FROZEN_base.json`, `protocol/FROZEN_full.json`). The
+repository ships no Amazon data (see [Data and licences](#data-and-licences)).
 
-Full protocol: `protocol/PROTOCOL.md`. Code and data sources: `NOTICE.md`. Decision log: `report/RESEARCH_LOG.md`.
-
-## Layout
-
-| Folder | Content |
+| Document | Content |
 |---|---|
-| `configs/` | `datasets.json` (data, split, taxonomy), `models.json` (base models), `experiment.json` (prior, controls, selection rule, statistics) |
-| `taxsem/data/` | Raw data reading, k-core filter, 70/10/20 split, 3-release metadata merge, taxonomy, readable tables |
+| [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md) | The full protocol: hypotheses, design, datasets, controls, selection rule, statistics, change log |
+| [`report/RESEARCH_LOG.md`](report/RESEARCH_LOG.md) | Dated decision log: audits, problems found, how they were handled |
+| [`NOTICE.md`](NOTICE.md) | Origin and licence of the code and the data |
+
+## 1. Research questions
+
+Items in the long tail have few interactions, so their vectors are poorly determined. A taxonomy gives such an item a
+neighbourhood (its category) that does not depend on its interactions.
+
+- **RQ1.** Used as a prior for the item vectors, do prototypes from the real taxonomy improve the ranking of long-tail
+  (LT) items more than (a) a shuffled taxonomy that keeps the group sizes and (b) K-means clusters with the same number
+  of groups?
+- **RQ2.** How does the effect change with the taxonomy level: leaf, level 2, leaf + parent, root?
+- **RQ3.** How does it change with the number of interactions of an item: near-cold (NC), long-tail (LT), warm (Wm)?
+
+Three levels of conclusion are declared in advance, per taxonomy source; reaching none of them is also a valid result.
+
+| Level | The taxonomy carries information if... |
+|---|---|
+| (a) direction | in the direction arm it beats both the shuffled taxonomies and the root |
+| (b) beyond behaviour | it also beats K-means, which groups items by their own vectors |
+| (c) beyond the vector norm | "direction + D11" beats D11 alone, where D11 changes only the norm of the vectors |
+
+## 2. Method
+
+**Frozen vectors.** LightGCN (mean of layers 0..L) and SimGCL (mean of layers 1..L) are trained once per seed, with
+5 seeds; SimGCL's `ssl_lambda` is swept on validation. Nothing else is trained: the prior only edits the item vectors of
+the best-validation checkpoint.
+
+**Prior.** For a group $g$ of items, the prototype $p_g$ is the mean vector of the items of $g$ with at least one train
+interaction. The target of item $i$ is $t_i = m \cdot \mathrm{normalize}(p_{g(i)})$, where $m$ is the median vector norm
+of the items with train interactions. With weight $w$ (every arm returns the base model exactly at $w = 0$):
+
+| Arm | Update of the item vector $e$ | Items |
+|---|---|---|
+| additive (main) | $e' = (1-w)\,e + w\,t$ | items with a label |
+| D11 (norm control) | $e' = e\,\bigl((1-w) + w\,m/\lVert e\rVert\bigr)$ | items with train interactions |
+| direction | $e' = \lVert e\rVert\,\mathrm{normalize}\bigl((1-w)\,\hat e + w\,\hat t\bigr)$ | LT items with a label |
+| direction + D11 | D11 with its own selected $w$, then the direction change | as above |
+
+**Label sources and controls**, at the leaf, level-2 and leaf + parent levels: the real taxonomy; shuffled labels
+(5 seeds; group sizes and the set of labelled items kept); K-means with the same number of groups (3 seeds, fitted on the
+checkpoint's own vectors; it stands for the prototype idea of NCL (Lin et al., 2022), it is not NCL); and the root, one
+group holding every labelled item.
+
+**Selection of $w$ (validation only).** For every (dataset, model, seed, arm, level, source), $w$ is chosen from a
+17-value grid as the one with the largest LT Recall@20 among those that keep overall Recall@20 at or above 99.5% of the
+base model (sensitivity: 98% and 95%); ties go to the smaller $w$. Sources are compared at the same threshold, never at
+the same $w$.
+
+**Evaluation.** Full-catalogue ranking; Recall@{10, 20} and NDCG@{10, 20}; primary metric **LT Recall@20**. Item groups
+are defined by the number of *train* interactions: NC 1–5, LT 1–10 (NC is a subset), Wm > 10; items with none are
+reported as `cold_0` only. The evaluator is checked against a pure-Python reference implementation.
+
+## 3. Data
+
+Each dataset is filtered by iterative k-core and split 70/10/20 per user (seed 42). Interactions are implicit.
+
+| Dataset | Role | k-core | Users | Items | Train interactions | Leaves / level 2 | Labelled items |
+|---|---|---|---|---|---|---|---|
+| Amazon-Book | primary | 10 | 52,643 | 91,599 | 2,088,732 | 377 / 36 | 97.72% |
+| Video Games | main replication, *unseen* | 5 | 50,626 | 16,882 | 324,979 | 242 / 20 | 99.57% |
+| Arts-Crafts-Sewing | secondary replication | 5 | 45,346 | 21,050 | 281,258 | 429 / 22 | 97.53% |
+
+**Taxonomy.** One label per item, from the earliest of the three Amazon metadata releases (2014 → 2018 → 2023) that gives
+a path of depth 2 or more; leaves with fewer than 10 train items are merged into their nearest supported ancestor. Items
+without a valid label are still ranked and evaluated; they only do not build prototypes.
+
+## 4. Safeguards against leakage and post-hoc tuning
+
+| Risk | Safeguard in the code |
+|---|---|
+| Choices made after seeing results | Two-stage freeze by SHA-256 (`taxsem/protocol/freeze.py`): stage *base* (data, base models) before training, stage *full* (the whole protocol) before the sweep and the test. Training, the sweep and the test check it. A later change is recorded with its reason and frozen again; the history is kept |
+| Tuning on the test split | Everything is chosen on validation; the checkpoint is selected by overall Recall@20 on validation |
+| Reading the test split more than once | The evaluator refuses the split unless a session is open; only `final_test` opens one, once per dataset, and records it in `results/test_registry.json`; a reopening needs a recorded reason |
+| A replication dataset that is not independent | Video Games is *unseen*: no prior is run on it before the freeze |
+| Silent data changes | Every split, id list and taxonomy file has a hash in its manifest; every run has a `run_manifest.json` |
+
+## 5. Statistical analysis
+
+- **Primary family** (Amazon-Book, LightGCN, additive arm, leaf level): {real − shuffle, real − K-means} × {LT, NC},
+  Recall@20. The unit is the user; a user's value is the mean over the 5 seeds. Paired per-user sign-flip test
+  (10,000 permutations), Holm correction over the 4 comparisons, 95% bootstrap interval (10,000 resamples), practical
+  threshold 2% relative.
+- **Replication** (Video Games, Arts-Crafts-Sewing), outside the Holm family. A dataset replicates if both differences
+  have the sign they have on Amazon-Book and D11 does at least as well as the taxonomy on LT.
+- **Secondary analyses**: conclusions (a), (b), (c), the 2×2 design (direction × norm) and RQ2, reported with bootstrap
+  intervals and no p-value.
+- **Taxonomy sensitivity.** The three releases use different category trees. The comparison is repeated with a taxonomy
+  built from fewer releases (Video Games, Arts-Crafts-Sewing: 2018 only; Amazon-Book: 2018 and 2023). Dropping a release
+  also drops the items only it describes (on Amazon-Book 17,930 labelled items), so every variant has *coverage placebos*:
+  the main taxonomy with the same number of labels removed at random, matched by level-2 group and popularity. The change
+  is then split into an effect of coverage (placebo − main) and an effect beyond it (variant − placebo). See protocol
+  section 3.
+
+## 6. Repository layout
+
+| Path | Content |
+|---|---|
+| `config_path/` | `config_path.py`: every location in one place, derived from the repository root (no absolute path); where the downloaded datasets and metadata go |
+| `configs/` | `datasets.json` (data, split, taxonomy); one file per model, `LightGCN.txt` and `SimGCL.txt` (`key = value`, as in ID-GRec), with `_common.txt` for what they share; `experiment.json` (prior, controls, selection rule, statistics, sensitivity) |
+| `taxsem/data/` | Raw data reading, k-core filter, split, three-release metadata merge, taxonomy, readable tables |
 | `taxsem/eval/` | Full-catalogue evaluator |
-| `taxsem/models/` | `lightgcn.py`, `simgcl.py`, `losses.py`, `graph.py` (from ID-GRec); `backbones.py`; `train.py` (training, selection on validation); `tune.py` (parameter sweep) |
-| `taxsem/prior/` | Prototypes, the 4 vector transforms, controls, the w selection rule |
-| `taxsem/experiments/` | `build_sensitivity_taxonomy` (taxonomy sensitivity variants and coverage placebos), `build_controls` (controls), `sweep` + `select_configs` (sweep and selection on validation), `final_test` (test), `analyze` (statistics) |
-| `taxsem/protocol/` | `freeze.py` (two-stage freeze), `testlock.py` (test lock) |
-| `taxsem/stats/` | Sign-flip, bootstrap, Holm |
-| `taxsem/runtime.py` | Logging (`time \| level \| module \| message`), environment record, git state |
-| `tests/` | Tests (`python -m pytest`), including an end-to-end run of the whole workflow (freeze → training → controls → sweep → selection → test → statistics) on synthetic data, on the CPU and on the GPU |
-| `data/raw/`, `data/processed/` | Raw data; built data with manifests and readable tables (`table/`) |
-| `log/<Model>/<dataset>/<tag>/seed<k>/` | One run: `training.log`, `config_resolved.json`, `environment.json`, `validation_metrics.json`, `best_validation_model.pt`, `last_model.pt`, `vectors.npz`, `run_manifest.json`; K-means controls in `controls/` |
-| `results/<dataset>/` | `validation_sweep.csv`, `selection.csv`, `test_metrics.csv`, `test_per_user/`, `test_manifest.json`, `statistics_contrasts.csv`, `statistics_secondary.csv`, `statistics_descriptive.csv`, `statistics_sensitivity.csv`, one `.log` per step; `sensitivity_<view>/` (the taxonomy sensitivity variant and its placebos); `results/statistics_replication.csv`; `results/test_registry.json`; `results/smoke/` holds trial runs and is never used |
-| `scripts/run_all.sh` | Runs steps 3–8 below in order; resumable |
-| `protocol/`, `report/` | Protocol, freeze files (`FROZEN_*.json`), research log |
+| `taxsem/models/` | LightGCN and SimGCL (from ID-GRec), training with selection on validation (`train.py`), parameter sweep (`tune.py`) |
+| `taxsem/prior/` | Prototypes, the four vector transforms, controls, the selection rule |
+| `taxsem/experiments/` | Controls, sensitivity taxonomies, validation sweep, selection, test, statistics |
+| `taxsem/protocol/`, `taxsem/stats/` | Freeze and test lock; sign-flip, bootstrap, Holm |
+| `tests/` | Unit tests and an end-to-end run of the whole workflow on synthetic data, on the CPU and the GPU |
+| `scripts/run_all.sh` | The whole workflow in order; resumable |
+| `protocol/`, `report/` | Protocol and freeze files; decision log |
+| `data/`, `log/`, `results/` | Data (git-ignored, except manifests); training runs; outputs of each step |
 
-## Running (Python 3.10, torch 2.1, numpy, scipy, scikit-learn)
+## 7. Reproducing the study
 
-Every step that uses PyTorch takes `--device auto` (default): the GPU when available, otherwise the CPU. `--device cpu`
-forces the CPU; `--device cuda` fails if no GPU is available.
+**Requirements.** Python 3.10, PyTorch 2.1 (CUDA 12.1), numpy, scipy, scikit-learn (`requirements.txt`). Developed on one
+16 GB GPU with 32 GB of RAM; every PyTorch step takes `--device auto` (the GPU if available, otherwise the CPU).
+
+**Data.** Download the files listed in [`NOTICE.md`](NOTICE.md) into `data/raw/<dataset>/` (category metadata in
+`data/raw/<dataset>/metadata/`); the expected file names are in `RAW_SOURCES` in `config_path/config_path.py`. Then
+`python -m taxsem.data.prepare --dataset <dataset>` rebuilds the split and the taxonomy, and the hashes in the manifests
+show whether the result is identical.
+
+**Locations.** The raw, log and result folders can be moved with `TAXSEM_RAW_ROOT`, `TAXSEM_LOG_ROOT` and
+`TAXSEM_RESULT_ROOT`. The built data stays in `data/processed/`, because its manifests are frozen files.
 
 ```bash
-# 0. Tests
-python -m pytest
+python -m pytest                                                  # tests, including the end-to-end run
 
-# 1. Data (already built; rebuilding only reproduces files with the same hashes)
-python -m taxsem.data.prepare --dataset amazon-book             # reads the Books metadata (~21 GB), about 3 minutes
-python -m taxsem.data.prepare --dataset video-games             # 5-core
-python -m taxsem.data.prepare --dataset arts-crafts-and-sewing  # 5-core, secondary replication
-python -m taxsem.data.prepare --dataset video-games-10core      # 10-core, only to explain the 5-core choice
-python -m taxsem.data.export --dataset amazon-book              # readable tables (prepare calls it)
+python -m taxsem.data.prepare --dataset amazon-book               # likewise video-games, arts-crafts-and-sewing
+python -m taxsem.experiments.build_sensitivity_taxonomy           # sensitivity taxonomies (before the full freeze)
 
-# 1b. Taxonomy sensitivity: the variant taxonomies and their coverage placebos (before the full freeze; train degrees only)
-python -m taxsem.experiments.build_sensitivity_taxonomy
-
-# 2. Freeze stage base (after sections 2–5 of the protocol are approved)
-python -m taxsem.protocol.freeze --stage base --freeze --note "approved on ..."
-
-# 3. Base models (5 seeds × 2 models × 3 datasets); an interrupted run resumes when the command is run again
-python -m taxsem.models.tune --dataset amazon-book --model SimGCL            # sweep ssl_lambda {0.1, 0.5, 2.0}, seed 42
-python -m taxsem.models.train --dataset amazon-book --model LightGCN --seed 42
-python -m taxsem.models.train --dataset amazon-book --model SimGCL --seed 0  # uses the chosen ssl_lambda; seed 42 reuses the tuning run
-
-# 4. K-means controls (main taxonomy; then the sensitivity variants and their placebos)
-python -m taxsem.experiments.build_controls
-python -m taxsem.experiments.build_controls --sensitivity
-
-# 5. Freeze stage full (after the whole protocol is approved)
-python -m taxsem.protocol.freeze --stage full --freeze --note "approved on ..."
-
-# 6. Sweep w on validation, then select the configurations
-python -m taxsem.experiments.sweep
-python -m taxsem.experiments.sweep --sensitivity
-python -m taxsem.experiments.select_configs
-python -m taxsem.experiments.select_configs --sensitivity
-
-# 7. Open the test split once per dataset (the sensitivity views are scored in the same opening; it refuses to open without them)
-python -m taxsem.experiments.final_test --dataset amazon-book
-
-# 8. Statistics
+python -m taxsem.protocol.freeze --stage base --freeze --note "..."   # before training
+python -m taxsem.models.tune  --dataset amazon-book --model SimGCL    # sweep ssl_lambda on validation
+python -m taxsem.models.train --dataset amazon-book --model LightGCN --seed 42   # 5 seeds x 2 models x 3 datasets
+python -m taxsem.experiments.build_controls [--sensitivity]
+python -m taxsem.protocol.freeze --stage full --freeze --note "..."   # before the sweep and the test
+python -m taxsem.experiments.sweep [--sensitivity]
+python -m taxsem.experiments.select_configs [--sensitivity]
+python -m taxsem.experiments.final_test --dataset amazon-book         # opens the test split once
 python -m taxsem.experiments.analyze
 
-# Steps 3–8 in one go, after both freezes (resumable; DRY_RUN=1 prints the commands only)
-mkdir -p log && bash scripts/run_all.sh >> log/run_all.log 2>&1
+mkdir -p "${TAXSEM_LOG_ROOT:-log}" && bash scripts/run_all.sh >> "${TAXSEM_LOG_ROOT:-log}/run_all.log" 2>&1
 ```
 
-Trial runs before the freeze (never used for results):
+`scripts/run_all.sh` runs the training, controls, sweep, selection, test and statistics steps in order for all three
+datasets. It stops unless both stages are frozen, skips what is finished, and resumes an interrupted training run from its
+last checkpoint; `DRY_RUN=1` prints the commands only. On the hardware above, training dominates: up to about 5 days if no
+run stops early (Amazon-Book: about 49 s per LightGCN epoch and 153 s per SimGCL epoch); the other steps take hours.
 
-```bash
-python -m taxsem.models.train ... --smoke 3
-python -m taxsem.experiments.build_controls --smoke
-python -m taxsem.experiments.sweep --smoke --weights 0.1 0.5
-```
+Trial runs before the freeze (`--smoke`, written apart and never used for results): `train ... --smoke 3`,
+`build_controls --smoke`, `sweep --smoke --weights 0.1 0.5`. Never run a trial sweep on Video Games.
 
-Note: never run a trial sweep on Video Games. It stays "unseen" until the full-stage freeze.
+**Outputs.** `log/<Model>/<dataset>/<tag>/seed<k>/` holds one run (`training.log`, `config_resolved.json`,
+`environment.json`, `validation_metrics.json`, the checkpoints, `vectors.npz`, `run_manifest.json`, and the K-means
+controls). `results/<dataset>/` holds `validation_sweep.csv`, `selection.csv`, `test_metrics.csv`, `test_per_user/`,
+`statistics_*.csv`, one log per step, and `sensitivity_<view>/` for the taxonomy sensitivity analysis;
+`results/statistics_replication.csv` holds the replication criteria.
+
+## 8. Known limitations
+
+- **Mixed category trees.** The three metadata releases use different trees, which splits some level-2 groups in two: on
+  the Amazon-Book items present in both the 2014 and the 2023 release, the level-2 labels agree in only 55% of the cases.
+  The leaf level is little affected; level-2 and leaf + parent results must be read with this in mind. The sensitivity
+  analysis above addresses it.
+- **Dependence between the primary dataset and the hypotheses.** The hypotheses about the vector norm (D11) were formed on
+  the validation part of another Amazon-Book split; the split of this study is rebuilt from scratch and its test part has
+  never been seen.
+- **Arts-Crafts-Sewing** was used, test included, in an earlier study by the same group with another split and method, so
+  its replication is less independent than that of Video Games.
+- **K-means is a stand-in**, not a reimplementation of NCL: it tests whether behaviour-based grouping of the same vectors
+  explains a gain, not NCL as a training method.
+- **One label per item.** Multi-label taxonomies are out of scope.
+- **Implicit feedback only.** Ratings are not used.
+
+## Data and licences
+
+The Amazon data may not be redistributed and are not in this repository. The code of LightGCN and SimGCL is derived from
+[ID-GRec](https://github.com/BlueGhostYi/ID-GRec) and is used with its authors' permission for non-commercial research,
+with attribution; details, references and the exact changes are in [`NOTICE.md`](NOTICE.md).

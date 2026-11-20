@@ -89,12 +89,13 @@ def synthetic_dataset(directory, seed, split_cfg, threshold, variant=None):
 def workspace(tmp_path, monkeypatch):
     real_configs = common.CONFIG_DIR
     datasets = common.read_json(real_configs / "datasets.json")
-    models = common.read_json(real_configs / "models.json")
+    shared = common.load_model_common()
+    models = {name: common.load_model_config(name) for name in ("LightGCN", "SimGCL")}
     experiment = common.read_json(real_configs / "experiment.json")
-    for name in ("LightGCN", "SimGCL"):
-        models[name].update(embedding_size=8, layers=2, batch_size=256, max_epochs=6, eval_interval=1, patience=2)
+    for name in models:
+        models[name].update(embedding_size=8, layers=2, batch_size=256, max_epochs=6, eval_interval=1, patience=2,
+                            dataset_overrides={})
     models["SimGCL"]["tuning"]["grid"] = {"ssl_lambda": [0.1, 0.5]}
-    models["dataset_overrides"] = {}
     experiment.update(datasets=list(DATASETS), seeds=SEEDS)
     experiment["prior"]["weights"] = [0.0, 0.2, 0.6]
     experiment["controls"].update(shuffle_seeds=[0, 1], kmeans_seeds=[0, 1], kmeans_n_init=2,
@@ -109,8 +110,11 @@ def workspace(tmp_path, monkeypatch):
 
     configs = tmp_path / "configs"
     configs.mkdir()
-    for name, value in (("datasets", datasets), ("models", models), ("experiment", experiment)):
+    for name, value in (("datasets", datasets), ("experiment", experiment)):
         (configs / "{}.json".format(name)).write_text(json.dumps(value, indent=2), encoding="utf-8")
+    for name, settings in dict(models, _common=shared).items():          # the `key = value` files of configs/
+        (configs / "{}.txt".format(name)).write_text(
+            "".join("{} = {}\n".format(key, json.dumps(value)) for key, value in settings.items()), encoding="utf-8")
     (tmp_path / "protocol").mkdir()
     shutil.copy(common.PROTOCOL_DIR / "PROTOCOL.md", tmp_path / "protocol" / "PROTOCOL.md")
     for attribute, path in (("ROOT", tmp_path), ("CONFIG_DIR", configs), ("DATA_DIR", tmp_path / "data"),

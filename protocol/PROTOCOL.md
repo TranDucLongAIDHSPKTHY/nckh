@@ -1,8 +1,11 @@
 # Protocol – The role of taxonomy semantics in representation learning for graph-based recommendation
 
 STATUS: APPROVED and FROZEN (21/11/2026; 3 datasets). Both stages were frozen on 21/11/2026, before any training run;
-stage full was frozen again on 21/11/2026, still before any training run, to add the taxonomy sensitivity analysis
-(section 13); stage base is unchanged. The hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
+stage full was frozen again on 21/11/2026, still before any training run, to add the taxonomy sensitivity analysis. After
+the first 10 epochs of one run (LightGCN, Amazon-Book, seed 42) both stages were frozen again for a change of file layout
+that changes no value (the locations in `config_path/`, one configuration file per model); that run was deleted and started
+again from scratch after the freeze, so every run kept for the study was trained under the final stage base. Both changes
+are in section 13. The hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
 The freeze commands:
 
 - Stage base (data and base models, required before training):
@@ -200,6 +203,9 @@ Roles of the three datasets:
 ## 5. Base models
 
 - LightGCN and SimGCL are copied from ID-GRec (`taxsem/models/lightgcn.py`, `simgcl.py`) with the authors' permission.
+  - The parameters of each model are in its own file, `configs/LightGCN.txt` and `configs/SimGCL.txt` (`key = value`, the
+    format of ID-GRec's `configure/*.txt`, with the per-dataset overrides and the SimGCL sweep); what the models share
+    (the checkpoint selection rule) is in `configs/_common.txt`.
   - Training is done by `taxsem/models/train.py`. The original ID-GRec trainer is not used, because it selects the epoch
     on the test split.
 - **5 seeds: 42, 0, 1, 2, 3.** The proposal lists 3 seeds (42, 0, 1); these are kept.
@@ -348,6 +354,11 @@ need only the train degrees, so the base models are not retrained and the base s
 
 Every log line has the form `time | level | module | message`.
 
+Locations: every path is defined in `config_path/config_path.py`, derived from the repository root (no absolute path is
+stored). `TAXSEM_RAW_ROOT`, `TAXSEM_LOG_ROOT` and `TAXSEM_RESULT_ROOT` move the folders of the downloaded datasets and
+metadata (default `data/raw/<dataset>/` and `data/raw/<dataset>/metadata/`), of the runs (`log/`) and of the results
+(`results/`). The built data stays in `data/processed/`, because its manifests are frozen files.
+
 - Sweep: per checkpoint 1 + 46 × 16 (additive, including the 18 n_init sensitivity sources) + 16 (d11) + 28 × 16
   (direction) + 28 × 16 (direction_d11) = 1,649 evaluations. Fewer in practice when sensitivity sources share labels.
   - Measured on an RTX 4060 Ti while the GPU was running another job: about 1.3 s per evaluation on Amazon-Book, i.e.
@@ -375,3 +386,4 @@ Every log line has the form `time | level | module | message`.
 | Date | Change | Reason | Approved by |
 |---|---|---|---|
 | 21/11/2026 | Taxonomy sensitivity analysis added to stage full (sections 3, 6, 8, 10, 11, 12; configuration, code, and the manifests of the variant and placebo taxonomies). Stage base unchanged | The question about the mixture of category trees (section 3) was left as a proposal. Its Amazon-Book variant turned out to remove 17,930 labelled items, 24% of the labelled LT items, so it could not be read as a different tree; coverage placebos were added to separate the two. Declared before any training run or result | Project supervisor (21/11/2026) |
+| 21/11/2026 | Locations of every file moved to `config_path/config_path.py` (raw datasets and metadata, log, results; environment variables to relocate them) and removed from `configs/datasets.json`; `configs/models.json` split into one file per model, `configs/LightGCN.txt`, `configs/SimGCL.txt`, plus `configs/_common.txt`; `scripts/run_all.sh` no longer writes `log/` and `results/` in the script. Stages base and full re-frozen. No value changes: the parameters of both models, the raw and metadata files and every built file are identical (checked), and a test pins the effective parameters | The configuration had one fixed layout; the locations are needed in one place so that the data, logs and results can live elsewhere without editing code. Made after the first 10 epochs of one run (LightGCN, Amazon-Book, seed 42), which was stopped, deleted and started again from scratch after the freeze | Project supervisor (21/11/2026) |
