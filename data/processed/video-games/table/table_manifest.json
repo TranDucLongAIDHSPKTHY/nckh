@@ -1,0 +1,21 @@
+{
+  "dataset": "video-games",
+  "rows": {
+    "train": 324979,
+    "validation": 43730,
+    "test": 85172
+  },
+  "items": 16882,
+  "users": 50626,
+  "interaction": "implicit feedback: 1 = an interaction (review/purchase); ratings are not used",
+  "split_sha256": {
+    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
+    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
+    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+  },
+  "files_sha256": {
+    "interactions.csv.gz": "f10bf138e8a01a65217668d1479e5d687c34902656a36c907032fd8d88d78471",
+    "items.csv": "185a5c4c3848cc92f79ebe129fd1e2634f2680c428b15f98008bbfdaa2688b22",
+    "users.csv": "faf770d4ac9302f13c9f1e49b88e63213f00027fe1d18c995b64304ebe5a9a6d"
+  }
+}

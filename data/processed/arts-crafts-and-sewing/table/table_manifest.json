@@ -1,0 +1,21 @@
+{
+  "dataset": "arts-crafts-and-sewing",
+  "rows": {
+    "train": 281258,
+    "validation": 38006,
+    "test": 73671
+  },
+  "items": 21050,
+  "users": 45346,
+  "interaction": "implicit feedback: 1 = an interaction (review/purchase); ratings are not used",
+  "split_sha256": {
+    "train": "6d1758b7b8e8795a960b0cb30332f6a942b910043fec630555db9dfb85f309aa",
+    "validation": "883841d10e24b82d72a4814b7c35a15c19904003dc67a67ded41821f4dd20c44",
+    "test": "7928d71f71749abae060b7c1326df5a7728ed7481bb1ccd4cf68bc6f7f85cffb"
+  },
+  "files_sha256": {
+    "interactions.csv.gz": "3dd4c05988f79b7e320ee10a863586b00bebcf73a7f460a753f76f1cecdaefce",
+    "items.csv": "141495c94c301d528a660de49554bc5d54298fb1e87060803b093328d07011dd",
+    "users.csv": "f324e5fd35166d971754169fa4dcab055fe31a078d6badb47697288a926a8a18"
+  }
+}

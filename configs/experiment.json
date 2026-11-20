@@ -1,0 +1,165 @@
+{
+  "_comment": "Prior experiments on frozen vectors (controls, sweep, selection, test, statistics). Every choice here must be fixed and frozen (stage full) before the sweep.",
+  "datasets": [
+    "amazon-book",
+    "video-games",
+    "arts-crafts-and-sewing"
+  ],
+  "models": [
+    "LightGCN",
+    "SimGCL"
+  ],
+  "seeds": [
+    42,
+    0,
+    1,
+    2,
+    3
+  ],
+  "evaluation": {
+    "ks": [
+      10,
+      20
+    ],
+    "metrics": [
+      "recall",
+      "ndcg"
+    ],
+    "tiebreak_seed": 12345,
+    "candidates": "whole catalogue; validation removes train positives; test removes train and validation positives",
+    "groups": {
+      "near_cold_1_5": [
+        1,
+        5
+      ],
+      "long_tail_1_10": [
+        1,
+        10
+      ],
+      "warm_gt10": [
+        11,
+        null
+      ]
+    },
+    "primary": {
+      "metric": "recall",
+      "k": 20,
+      "group": "long_tail_1_10"
+    }
+  },
+  "prior": {
+    "weights": [
+      0.0,
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "taxonomy_sources": [
+      "leaf",
+      "level2",
+      "leaf_parent"
+    ],
+    "root_source": true,
+    "magnitude": "median norm of the vectors of items with train interactions in the base checkpoint (G2)",
+    "arms": {
+      "additive": "e' = (1 - w) e + w t, every item with a valid label (main arm, as in the proposal)",
+      "d11": "e' = e ((1 - w) + w m / ||e||), every item with train interactions (no taxonomy)",
+      "direction": "e' = ||e|| normalize((1 - w) ê + w t̂), only LT items with a valid label",
+      "direction_d11": "apply D11 with the w chosen by the rule (per seed) to every train item, then redirect the LT items"
+    }
+  },
+  "controls": {
+    "shuffle_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "kmeans_seeds": [
+      0,
+      1,
+      2
+    ],
+    "kmeans_n_init": 3,
+    "kmeans_max_iter": 300,
+    "leaf_parent_shuffle": "shuffle the leaf labels, then derive the parents from the real tree",
+    "leaf_parent_kmeans": "K-means with k_leaf and K-means with k_parent, same seed",
+    "kmeans_n_init_sensitivity": [
+      1,
+      2
+    ],
+    "kmeans_sensitivity_arms": [
+      "additive"
+    ],
+    "kmeans_n_init_note": "n_init = 3 for the main K-means (primary test family). n_init = 1 and 2 are a sensitivity analysis, additive arm only, all three levels; n_init is NOT chosen by ranking results. With the same random_state, inertia(3) <= inertia(2) <= inertia(1) (checked in the controls step)."
+  },
+  "selection": {
+    "primary_threshold": 0.995,
+    "sensitivity_thresholds": [
+      0.98,
+      0.95
+    ],
+    "constraint": {
+      "metric": "recall",
+      "k": 20,
+      "group": "overall"
+    },
+    "objective": {
+      "metric": "recall",
+      "k": 20,
+      "group": "long_tail_1_10"
+    },
+    "per": [
+      "dataset",
+      "model",
+      "seed",
+      "arm",
+      "source"
+    ],
+    "ties": "smaller w"
+  },
+  "statistics": {
+    "primary_family": {
+      "dataset": "amazon-book",
+      "model": "LightGCN",
+      "contrasts": [
+        "real-shuffle",
+        "real-kmeans"
+      ],
+      "groups": [
+        "long_tail_1_10",
+        "near_cold_1_5"
+      ],
+      "source": "leaf",
+      "arm": "additive"
+    },
+    "replication": {
+      "datasets": {
+        "video-games": "main replication (unseen – no prior and no test opening on this dataset before the freeze)",
+        "arts-crafts-and-sewing": "secondary replication (already used, test included, in an earlier study of the group)"
+      },
+      "criterion": "same sign as Amazon-Book for real-shuffle and real-kmeans; D11 >= taxonomy on LT",
+      "adjustment": "outside the Holm correction of the primary family; reported per dataset"
+    },
+    "test": "paired per-user sign-flip (user value = mean over the seeds), Holm over the primary family",
+    "permutations": 10000,
+    "bootstrap": 10000,
+    "confidence": 0.95,
+    "practical_threshold_relative": 0.02,
+    "random_seed": 2026
+  }
+}

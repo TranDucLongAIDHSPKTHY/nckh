@@ -1,0 +1,21 @@
+{
+  "dataset": "amazon-book",
+  "rows": {
+    "train": 2088732,
+    "validation": 296550,
+    "test": 598826
+  },
+  "items": 91599,
+  "users": 52643,
+  "interaction": "implicit feedback: 1 = an interaction (review/purchase); ratings are not used",
+  "split_sha256": {
+    "train": "f2c0920a65359d5b90ea3a257fbeb555536f50415e709334c9705431eef52b8b",
+    "validation": "4a6e0d787e0fc4d0bca4236c0223f61ff408d86943fae66b1c964304bee0a3d6",
+    "test": "fd568c805df9cb75de98c6798bdc998a18a99d98ea350016d9bc2060ab3dd34a"
+  },
+  "files_sha256": {
+    "interactions.csv.gz": "94248d278134429bdcc7b63ad9c2a33f55819dc004f8379790a5f1cfff908641",
+    "items.csv": "a83366960e94da81c2e0087f1dcbb857fe4485b9721d7b0c8128c2a405d1c25c",
+    "users.csv": "97e546f105a903cebd11e345b0abfecec2bd3007ab89adb2fcfd0241301c53e5"
+  }
+}

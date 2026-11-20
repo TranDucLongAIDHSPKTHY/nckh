@@ -1,0 +1,60 @@
+{
+  "root_category": "Video Games",
+  "threshold": 10,
+  "catalog_items": 3793,
+  "valid_items": 3778,
+  "valid_train_items": 3778,
+  "coverage_percent": 99.6045,
+  "train_items": 3793,
+  "coverage_train_percent": 99.6045,
+  "levels": {
+    "leaf": 96,
+    "level2": 17,
+    "root": 1
+  },
+  "status_counts": {
+    "retained": 3234,
+    "promoted": 544,
+    "invalid_root_only": 4,
+    "invalid_no_supported_ancestor": 11,
+    "metadata_missing": 0,
+    "invalid_foreign_root": 0
+  },
+  "leaf_train_support": {
+    "min": 1,
+    "median": 18.0,
+    "max": 374
+  },
+  "validation_or_test_used": false,
+  "status_codes": {
+    "retained": 0,
+    "promoted": 1,
+    "invalid_root_only": 2,
+    "invalid_no_supported_ancestor": 3,
+    "metadata_missing": 4,
+    "invalid_foreign_root": 5
+  },
+  "rule": {
+    "merge_threshold": 10,
+    "levels": [
+      "leaf",
+      "level2",
+      "root"
+    ],
+    "path_choice": "Every dataset: ONE metadata release per item, by first_informative over 2014 → 2018 → 2023 (the earliest release with a path of depth >= 2); within it, the first path that starts with the root category (single label).",
+    "promotion": "a leaf with fewer than 10 items with train interactions is merged into its nearest non-root ancestor with >= 10 train items"
+  },
+  "sources_sha256": {
+    "item_paths.json": "d560cc0d5fe5313d87774a7da1cef739fcf2bb0a06ecd3565ab75785ffedd806",
+    "item_train_degree.npy": "fdf71e0759cdb08b8b63f2d69365bd177aac7601d426b343daf4f3e7888d4da3"
+  },
+  "files_sha256": {
+    "item_leaf.npy": "bf8e4d7ca46c4c6318666733227bf7405405c5ece384eb25457f272ff1a04cdf",
+    "item_level2.npy": "e5fb2a27e4ba68e15d1409ec6e6145b23aa7ac02f64d8aa388728572aa14cc43",
+    "item_root.npy": "9d1ca5a66c53f655529ffe0a1574ccc743a16dff53534a6ff709b622619129f7",
+    "leaf_to_level2.npy": "964834ad0ed14739fcabc3b6175dcfd29afdd46c08deeb2144665f6b6ec9eb75",
+    "status.npy": "1f5808c5ab4e57c9679047c638beef306a9e0e79b476899748e1d1ebb9c47ad6",
+    "valid.npy": "b70dc43d1ea26542e204619f6cd5ad4e59b98cbe858c02c157ff43716b770a22",
+    "names.json": "81a28d34a9cb6a6a61b550f399117d297ba4c032d257d5ce47c154042a2a812f"
+  }
+}

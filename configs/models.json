@@ -1,0 +1,62 @@
+{
+  "_comment": "Base models: LightGCN/SimGCL classes copied from ID-GRec (taxsem/models/lightgcn.py, simgcl.py; with the authors' permission), default parameters from ID-GRec configure/*.txt. The checkpoint is selected by overall Recall@20 on validation; the test split is NOT evaluated during training (it is opened only in the test step).",
+  "seeds": [
+    42,
+    0,
+    1,
+    2,
+    3
+  ],
+  "selection": {
+    "metric": "recall",
+    "k": 20,
+    "group": "overall"
+  },
+  "negative_sampling": "uniform over the whole catalogue, excluding the user's train positives; one negative per train positive pair per epoch",
+  "LightGCN": {
+    "embedding_size": 64,
+    "layers": 3,
+    "learning_rate": 0.001,
+    "reg_lambda": 0.0001,
+    "batch_size": 1024,
+    "max_epochs": 1000,
+    "eval_interval": 10,
+    "patience": 10,
+    "final_vector": "mean of layers 0..L (He et al., 2020; as in ID-GRec)"
+  },
+  "SimGCL": {
+    "embedding_size": 64,
+    "layers": 3,
+    "learning_rate": 0.001,
+    "reg_lambda": 0.0001,
+    "batch_size": 2048,
+    "max_epochs": 200,
+    "eval_interval": 1,
+    "patience": 20,
+    "ssl_lambda": 0.5,
+    "epsilon": 0.05,
+    "temperature": 0.2,
+    "final_vector": "mean of layers 1..L (official implementation, as in ID-GRec)",
+    "tuning": {
+      "_comment": "Sweep ssl_lambda on validation with seed 42, select by overall Recall@20 (ties go to the smaller value), then run 5 seeds with the chosen value; the seed-42 run reuses the tuning run.",
+      "enabled": true,
+      "seed": 42,
+      "grid": {
+        "ssl_lambda": [
+          0.1,
+          0.5,
+          2.0
+        ]
+      }
+    }
+  },
+  "dataset_overrides": {
+    "_comment": "Per-dataset overrides. LightGCN on Amazon-Book uses batch size 2048 as in the original paper (He et al., 2020: 'on Amazon-Book, we increase the mini-batch size to 2048 for speed').",
+    "amazon-book": {
+      "LightGCN": {
+        "batch_size": 2048
+      }
+    }
+  },
+  "seeds_note": "5 seed (42, 0, 1, 2, 3)."
+}

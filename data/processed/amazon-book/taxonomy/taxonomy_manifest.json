@@ -1,0 +1,60 @@
+{
+  "root_category": "Books",
+  "threshold": 10,
+  "catalog_items": 91599,
+  "valid_items": 89514,
+  "valid_train_items": 89514,
+  "coverage_percent": 97.7238,
+  "train_items": 91599,
+  "coverage_train_percent": 97.7238,
+  "levels": {
+    "leaf": 377,
+    "level2": 36,
+    "root": 1
+  },
+  "status_counts": {
+    "retained": 87701,
+    "promoted": 1813,
+    "invalid_root_only": 2021,
+    "invalid_no_supported_ancestor": 64,
+    "metadata_missing": 0,
+    "invalid_foreign_root": 0
+  },
+  "leaf_train_support": {
+    "min": 1,
+    "median": 41.0,
+    "max": 9762
+  },
+  "validation_or_test_used": false,
+  "status_codes": {
+    "retained": 0,
+    "promoted": 1,
+    "invalid_root_only": 2,
+    "invalid_no_supported_ancestor": 3,
+    "metadata_missing": 4,
+    "invalid_foreign_root": 5
+  },
+  "rule": {
+    "merge_threshold": 10,
+    "levels": [
+      "leaf",
+      "level2",
+      "root"
+    ],
+    "path_choice": "Every dataset: ONE metadata release per item, by first_informative over 2014 → 2018 → 2023 (the earliest release with a path of depth >= 2); within it, the first path that starts with the root category (single label).",
+    "promotion": "a leaf with fewer than 10 items with train interactions is merged into its nearest non-root ancestor with >= 10 train items"
+  },
+  "sources_sha256": {
+    "item_paths.json": "f027cbc1e5925c72ae0451188cda3ceee7340cf6f847f293279837510e0d4403",
+    "item_train_degree.npy": "bec88da8d6a806c24f9682b4cd7ab6565044c5b1d2bcfbdbd97d2e644ba20fc7"
+  },
+  "files_sha256": {
+    "item_leaf.npy": "c6e81d5973227218138dad8b7f5d3a3fe195003ca9e4543fb25096a06eb62e2d",
+    "item_level2.npy": "c672be35a403ad7806737311425ca3fcace4fa344c91a62ee1f8dc190c5aca56",
+    "item_root.npy": "d8993354e9667fd8aec08b7838d4838d9dc25f41e1cd262dc6e57cce7535c075",
+    "leaf_to_level2.npy": "5c60d3b6443ba539a20ccc08c73204e1f1f4d4a4f7437532073de7d6c682d41f",
+    "status.npy": "74632bb5039bc274e9879386ad37a778f7e1d41b2860dd95f245eb34bbaa572a",
+    "valid.npy": "58b9a6ebff3a29af93f9201bc547eab865d9cd38b673d815d5ba19b41d4394bd",
+    "names.json": "19554120d6410304265a88456b7e6c86ef24572fd5470f40b0bdc74b0d0ee003"
+  }
+}

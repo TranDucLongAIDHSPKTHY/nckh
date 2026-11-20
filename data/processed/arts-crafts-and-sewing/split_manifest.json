@@ -1,0 +1,44 @@
+{
+  "dataset": "arts-crafts-and-sewing",
+  "algorithm": "per-user-shuffle-70-10-20",
+  "seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "validation": 0.1,
+    "test": 0.2
+  },
+  "minimum_degree": 5,
+  "rounding": "train = round(0.7 n), validation = round(0.1 n), test = the remainder",
+  "role": "experiment",
+  "source": "amazon_2018_5core",
+  "raw_sha256": {
+    "reviews": "1b5fb8c771a3ba450ed9b55ca24258177f5c5ef7da64e392425f46e532f2ad94"
+  },
+  "k_core": {
+    "k": 5,
+    "rounds": 10,
+    "input_pairs": 440318,
+    "kept_pairs": 392935,
+    "users": 45346,
+    "items": 21050
+  },
+  "counts": {
+    "users": 45346,
+    "items": 21050,
+    "train": 281258,
+    "validation": 38006,
+    "test": 73671,
+    "items_without_train": 11,
+    "users_without_validation": 13943
+  },
+  "split_sha256": {
+    "train": "6d1758b7b8e8795a960b0cb30332f6a942b910043fec630555db9dfb85f309aa",
+    "validation": "883841d10e24b82d72a4814b7c35a15c19904003dc67a67ded41821f4dd20c44",
+    "test": "7928d71f71749abae060b7c1326df5a7728ed7481bb1ccd4cf68bc6f7f85cffb"
+  },
+  "id_lists_sha256": {
+    "user": "bcbb0ec048527eca1438d45beb5b839fed017ab1e23844985579476e79d3fce4",
+    "item": "d231297ae81fe55bccdf89b4d68a1666dd643036c8aa4e96f6bf923b1976cac0"
+  },
+  "note": "Fixed split: do not rebuild or re-split."
+}

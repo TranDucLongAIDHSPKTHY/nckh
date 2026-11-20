@@ -1,0 +1,38 @@
+{
+  "dataset": "arts-crafts-and-sewing",
+  "split": {
+    "users": 45346,
+    "items": 21050,
+    "train": 281258,
+    "validation": 38006,
+    "test": 73671,
+    "items_without_train": 11,
+    "users_without_validation": 13943
+  },
+  "split_sha256": {
+    "train": "6d1758b7b8e8795a960b0cb30332f6a942b910043fec630555db9dfb85f309aa",
+    "validation": "883841d10e24b82d72a4814b7c35a15c19904003dc67a67ded41821f4dd20c44",
+    "test": "7928d71f71749abae060b7c1326df5a7728ed7481bb1ccd4cf68bc6f7f85cffb"
+  },
+  "metadata_coverage_percent": 99.9287,
+  "taxonomy_levels": {
+    "leaf": 429,
+    "level2": 22,
+    "root": 1
+  },
+  "taxonomy_coverage_percent": 97.5297,
+  "taxonomy_status_counts": {
+    "retained": 19342,
+    "promoted": 1188,
+    "invalid_root_only": 490,
+    "invalid_no_supported_ancestor": 15,
+    "metadata_missing": 15,
+    "invalid_foreign_root": 0
+  },
+  "catalog_items_by_group": {
+    "near_cold_1_5": 8005,
+    "long_tail_1_10": 14352,
+    "warm_gt10": 6687,
+    "cold_0": 11
+  }
+}

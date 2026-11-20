@@ -1,0 +1,38 @@
+{
+  "dataset": "video-games",
+  "split": {
+    "users": 50626,
+    "items": 16882,
+    "train": 324979,
+    "validation": 43730,
+    "test": 85172,
+    "items_without_train": 7,
+    "users_without_validation": 15963
+  },
+  "split_sha256": {
+    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
+    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
+    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+  },
+  "metadata_coverage_percent": 100.0,
+  "taxonomy_levels": {
+    "leaf": 242,
+    "level2": 20,
+    "root": 1
+  },
+  "taxonomy_coverage_percent": 99.5676,
+  "taxonomy_status_counts": {
+    "retained": 15293,
+    "promoted": 1516,
+    "invalid_root_only": 62,
+    "invalid_no_supported_ancestor": 11,
+    "metadata_missing": 0,
+    "invalid_foreign_root": 0
+  },
+  "catalog_items_by_group": {
+    "near_cold_1_5": 4872,
+    "long_tail_1_10": 9512,
+    "warm_gt10": 7363,
+    "cold_0": 7
+  }
+}

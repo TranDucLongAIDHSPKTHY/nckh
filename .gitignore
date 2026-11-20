@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.tmp*
+# Amazon/LightGCN data may not be redistributed; rebuild it with python -m taxsem.data.prepare
+data/raw/
+data/processed/**
+!data/processed/*/
+!data/processed/*/manifest.json
+!data/processed/*/split_manifest.json
+!data/processed/*/taxonomy/
+!data/processed/*/taxonomy/taxonomy_manifest.json
+!data/processed/*/table/
+!data/processed/*/table/table_manifest.json
+# checkpoints, frozen vectors, controls
+log/
+results/smoke/
+*.pt

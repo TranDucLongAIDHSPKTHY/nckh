@@ -1,0 +1,6 @@
+# Keep LF line endings on every platform: the protocol freeze hashes files byte by byte, and shell scripts need LF.
+* text=auto eol=lf
+*.npy binary
+*.npz binary
+*.pt binary
+*.gz binary

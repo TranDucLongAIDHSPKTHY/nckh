@@ -1,0 +1,44 @@
+{
+  "dataset": "video-games-10core",
+  "algorithm": "per-user-shuffle-70-10-20",
+  "seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "validation": 0.1,
+    "test": 0.2
+  },
+  "minimum_degree": 10,
+  "rounding": "train = round(0.7 n), validation = round(0.1 n), test = the remainder",
+  "role": "explanation_only",
+  "source": "amazon_2018_5core",
+  "raw_sha256": {
+    "reviews": "a0bd63e90ad3bd577778678672bb2e7e88b8c085683c86aca2f18c1ab543cb84"
+  },
+  "k_core": {
+    "k": 10,
+    "rounds": 22,
+    "input_pairs": 473427,
+    "kept_pairs": 103778,
+    "users": 5942,
+    "items": 3793
+  },
+  "counts": {
+    "users": 5942,
+    "items": 3793,
+    "train": 72510,
+    "validation": 10164,
+    "test": 21104,
+    "items_without_train": 0,
+    "users_without_validation": 0
+  },
+  "split_sha256": {
+    "train": "2bf85546779742ff30a3f1ca42ffe5ca4399318e5fa399bf53782430edf5de7e",
+    "validation": "e4e9f7fc6907c87744d975fba78369247494d41d36059505097e9402a5b79ec5",
+    "test": "ccbc11a65e81841312f6b44a0f9bdb12dfd2204aef4fb9d7ae4dedd1e4a82b49"
+  },
+  "id_lists_sha256": {
+    "user": "872c63a35b15b55481f882d71dd8ed8b376a8703ff2565e73ec9b4843ff16244",
+    "item": "c81282713967681eebc0cc03f061f1ce5ee16c7dba798de460c96e8d50cc3fda"
+  },
+  "note": "Fixed split: do not rebuild or re-split."
+}

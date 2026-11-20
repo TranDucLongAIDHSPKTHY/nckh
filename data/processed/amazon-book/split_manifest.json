@@ -1,0 +1,47 @@
+{
+  "dataset": "amazon-book",
+  "algorithm": "per-user-shuffle-70-10-20",
+  "seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "validation": 0.1,
+    "test": 0.2
+  },
+  "minimum_degree": 10,
+  "rounding": "train = round(0.7 n), validation = round(0.1 n), test = the remainder",
+  "role": "experiment",
+  "source": "lightgcn_public",
+  "raw_sha256": {
+    "train": "529066026085919381acd4ce19f69e9eafa4af3fef1a10119ea5551cc2ef8530",
+    "test": "6250754994dd953b91b48dccdd77a73f318e0634b4757c2abfcc9d33a54ab0f5",
+    "item_list": "8eee6caf6e666d95fc24ca8e0ec089ee90b1b2d1dc17933726359a6b3ecd62cb",
+    "user_list": "b59cc7e4a1826e1eb313c4f0557bdafbb70661346d9c93911b97fe0e9fbd7078"
+  },
+  "k_core": {
+    "k": 10,
+    "rounds": 1,
+    "input_pairs": 2984108,
+    "kept_pairs": 2984108,
+    "users": 52643,
+    "items": 91599
+  },
+  "counts": {
+    "users": 52643,
+    "items": 91599,
+    "train": 2088732,
+    "validation": 296550,
+    "test": 598826,
+    "items_without_train": 0,
+    "users_without_validation": 0
+  },
+  "split_sha256": {
+    "train": "f2c0920a65359d5b90ea3a257fbeb555536f50415e709334c9705431eef52b8b",
+    "validation": "4a6e0d787e0fc4d0bca4236c0223f61ff408d86943fae66b1c964304bee0a3d6",
+    "test": "fd568c805df9cb75de98c6798bdc998a18a99d98ea350016d9bc2060ab3dd34a"
+  },
+  "id_lists_sha256": {
+    "user": "b59cc7e4a1826e1eb313c4f0557bdafbb70661346d9c93911b97fe0e9fbd7078",
+    "item": "8eee6caf6e666d95fc24ca8e0ec089ee90b1b2d1dc17933726359a6b3ecd62cb"
+  },
+  "note": "Fixed split: do not rebuild or re-split."
+}

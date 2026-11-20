@@ -1,0 +1,38 @@
+{
+  "dataset": "amazon-book",
+  "split": {
+    "users": 52643,
+    "items": 91599,
+    "train": 2088732,
+    "validation": 296550,
+    "test": 598826,
+    "items_without_train": 0,
+    "users_without_validation": 0
+  },
+  "split_sha256": {
+    "train": "f2c0920a65359d5b90ea3a257fbeb555536f50415e709334c9705431eef52b8b",
+    "validation": "4a6e0d787e0fc4d0bca4236c0223f61ff408d86943fae66b1c964304bee0a3d6",
+    "test": "fd568c805df9cb75de98c6798bdc998a18a99d98ea350016d9bc2060ab3dd34a"
+  },
+  "metadata_coverage_percent": 100.0,
+  "taxonomy_levels": {
+    "leaf": 377,
+    "level2": 36,
+    "root": 1
+  },
+  "taxonomy_coverage_percent": 97.7238,
+  "taxonomy_status_counts": {
+    "retained": 87701,
+    "promoted": 1813,
+    "invalid_root_only": 2021,
+    "invalid_no_supported_ancestor": 64,
+    "metadata_missing": 0,
+    "invalid_foreign_root": 0
+  },
+  "catalog_items_by_group": {
+    "near_cold_1_5": 2042,
+    "long_tail_1_10": 31535,
+    "warm_gt10": 60064,
+    "cold_0": 0
+  }
+}
