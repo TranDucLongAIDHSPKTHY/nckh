@@ -1,6 +1,7 @@
 # Protocol – The role of taxonomy semantics in representation learning for graph-based recommendation
 
-STATUS: APPROVED (21/11/2026; 3 datasets). Not frozen yet. Freeze before the corresponding step:
+STATUS: APPROVED and FROZEN (21/11/2026; 3 datasets). Both stages were frozen on 21/11/2026, before any training run;
+the hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`. The freeze commands:
 
 - Stage base (data and base models, required before training):
   `python -m taxsem.protocol.freeze --stage base --freeze --note "..."`

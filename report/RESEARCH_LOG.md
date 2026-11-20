@@ -148,3 +148,15 @@
   - trial (smoke) training of both models on the three datasets, on the GPU: seconds per epoch in section 12 of the
     protocol; trial outputs deleted afterwards;
   - the test step was timed with its own function on the Amazon-Book validation split: about 0.85 s per configuration.
+
+## 21/11/2026 – Protocol frozen (stages base and full)
+
+- Both stages frozen before any training run, on the code of commit e263a4a; the only other change is the STATUS line of
+  `protocol/PROTOCOL.md`.
+  - base: 27 files, hash c58fff1ab50b8133ba8ae1bfc902353e037bae3846acee8f10879f20e3dd823a;
+  - full: 40 files, hash 6036ace7849f690fe76fe48d2f47a169f4cff23136e726151dbc783c79c73b57.
+- The first freeze, a few minutes earlier, hashed working copies with Windows (CRLF) line endings, written by the
+  editing scripts, while git stores LF; a fresh clone would therefore have failed the check. The files were normalised
+  to LF (byte-identical to the commit) and both stages were frozen again; the first freeze is kept in the history of
+  `protocol/FROZEN_<stage>.json`. No run had started. A fresh clone with `core.autocrlf=true` passes the check
+  (`.gitattributes` forces LF).
