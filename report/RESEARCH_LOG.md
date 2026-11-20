@@ -160,3 +160,50 @@
   to LF (byte-identical to the commit) and both stages were frozen again; the first freeze is kept in the history of
   `protocol/FROZEN_<stage>.json`. No run had started. A fresh clone with `core.autocrlf=true` passes the check
   (`.gitattributes` forces LF).
+
+## 21/11/2026 – Taxonomy sensitivity analysis: the Amazon-Book variant removed items instead of changing the tree
+
+Before any training run or result. Stage base is unchanged (hash c58fff1a…); stage full was frozen again on 21/11/2026: 53 files, hash 69772e2c… (the previous freeze, 6036ace7…, is kept in the history of `protocol/FROZEN_full.json`).
+
+- **Question.** The three metadata releases use different category trees, which splits some level-2 groups. Does the
+  conclusion survive a taxonomy built from fewer, more consistent releases? The variants proposed in section 3 (Video Games and
+  Arts-Crafts-Sewing: 2018 only; Amazon-Book: 2018 + 2023) were built with the same rule as the main taxonomy
+  (`python -m taxsem.experiments.build_sensitivity_taxonomy`; train degrees only).
+- **Problem found.** On Amazon-Book the variant labels 78.15% of the items, against 97.72% for the main taxonomy: 17,930
+  labelled items lose their label. The comparison with the main taxonomy would therefore have measured the removal of those
+  items, not a different tree.
+- **Cause** (measured; the numbers are in section 3 of the protocol):
+  - not a parsing or id-matching problem: the ids are read as for the main taxonomy, and the pipeline's reader finds no
+    record in the 2018 Books file for any of them and a record for one of them in the 2023 Books file;
+  - all 17,930 have Kindle-style ASINs (`B0…`; 2.2% of the kept items do) and were labelled from the 2014 release, the
+    only Books release that lists them; 14,607 are not mentioned in the 2018 or 2023 file at all;
+  - the loss is concentrated: 14,135 are in "Literature & Fiction" (36.6% of that group), "Gay & Lesbian" loses 668 of 671,
+    and the loss is 24.4% of the labelled LT items and 25.4% of the labelled NC items against 17.7% of the Warm items;
+  - on the 71,584 items labelled by both, 97.8% of leaf names and 99.0% of level-2 names agree, so on this dataset the
+    variant is almost the main taxonomy with those items removed;
+  - the labels cannot be recovered under the protocol: the Kindle Store files are not part of the data, and a path outside
+    "Books" would be rejected by the root rule.
+  - Video Games (91 items lost, 0.5%) and Arts-Crafts-Sewing (466, 2.3%) do not have this problem: their trees differ
+    (57–66% of the names agree) and little is lost.
+- **Fix.** Every variant gets three coverage placebos: the main taxonomy with the same number of labels removed at random,
+  matched cell by cell (level-2 group × popularity stratum of the train degree) to what the variant lost, then rebuilt with
+  the same rule. placebo − main is the effect of the lost coverage alone; variant − placebo is the effect beyond it (which
+  items, and the change of tree). The reading rule is declared before any result (section 3 of the protocol,
+  `taxonomy_sensitivity.criterion`) and computed by `analyze` (column `reading`), so nothing is interpreted by hand later.
+  Alternatives considered and not taken: keeping the variant without a control (the result could not be interpreted);
+  evaluating only the items labelled by both (the lost items would still change the ranking, so it does not remove the
+  confound); mapping the 2014 labels onto the later trees by name (a new modelling choice, and the 2014 and 2023 level-2
+  names agree on only 55% of the items).
+- **Implementation.** The variant and its placebos are "views" of the same checkpoints, each with its own taxonomy folder,
+  controls, sweep and selection, restricted to the additive arm, the leaf and level-2 levels and the main selection
+  threshold. All views are scored in the same single opening of the test split; `final_test` refuses to open it, and
+  records nothing, if the selection of one view is missing. Only files of stage full change (experiments, configuration,
+  protocol and the new manifests); `freeze.py` adds the manifests of the views to the full-stage patterns.
+- **Tests.** `tests/test_pipeline.py` now also runs a dataset with a variant and two placebos through the whole workflow
+  (controls, sweep, selection, one test opening, statistics), recomputes the statistics independently from the test
+  metrics, checks that the opening is refused when a view has no selection, and tests the placebo matching and the builder
+  on a toy dataset with metadata in the three release formats (reuse, and detection of a modified taxonomy file).
+  35 tests pass.
+- **Cost.** 1,156 evaluations per checkpoint (about 4.2 hours on Amazon-Book for 10 checkpoints at 1.3 s) and 24 K-means fits
+  per checkpoint (main controls: 18). `scripts/run_all.sh` now prints 47 commands (was 42).
+- **Not done.** No training, sweep, selection or test was run on any view; the test split was not opened.

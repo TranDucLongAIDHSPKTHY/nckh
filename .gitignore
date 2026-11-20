@@ -9,6 +9,8 @@ data/processed/**
 !data/processed/*/split_manifest.json
 !data/processed/*/taxonomy/
 !data/processed/*/taxonomy/taxonomy_manifest.json
+!data/processed/*/taxonomy_*/
+!data/processed/*/taxonomy_*/taxonomy_manifest.json
 !data/processed/*/table/
 !data/processed/*/table/table_manifest.json
 # checkpoints, frozen vectors, controls

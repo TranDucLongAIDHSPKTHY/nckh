@@ -1,0 +1,91 @@
+{
+  "root_category": "Books",
+  "threshold": 10,
+  "catalog_items": 91599,
+  "valid_items": 71581,
+  "valid_train_items": 71581,
+  "coverage_percent": 78.146,
+  "train_items": 91599,
+  "coverage_train_percent": 78.146,
+  "levels": {
+    "leaf": 349,
+    "level2": 35,
+    "root": 1
+  },
+  "status_counts": {
+    "retained": 69931,
+    "promoted": 1650,
+    "invalid_root_only": 2021,
+    "invalid_no_supported_ancestor": 67,
+    "metadata_missing": 17930,
+    "invalid_foreign_root": 0
+  },
+  "leaf_train_support": {
+    "min": 1,
+    "median": 40.0,
+    "max": 6220
+  },
+  "validation_or_test_used": false,
+  "status_codes": {
+    "retained": 0,
+    "promoted": 1,
+    "invalid_root_only": 2,
+    "invalid_no_supported_ancestor": 3,
+    "metadata_missing": 4,
+    "invalid_foreign_root": 5
+  },
+  "kind": "coverage_placebo",
+  "variant": "releases_2018_2023_placebo_s0",
+  "dataset": "amazon-book",
+  "source_variant": "releases_2018_2023",
+  "seed": 0,
+  "removed_items": 17930,
+  "removed_by_popularity": {
+    "0": 0,
+    "1-5": 507,
+    "6-10": 7000,
+    ">=11": 10423
+  },
+  "lost_by_popularity_in_variant": {
+    "0": 0,
+    "1-5": 507,
+    "6-10": 7000,
+    ">=11": 10423
+  },
+  "matching": "level-2 group of the main taxonomy x popularity stratum of the train degree",
+  "rule": {
+    "merge_threshold": 10,
+    "levels": [
+      "leaf",
+      "level2",
+      "root"
+    ],
+    "path_choice": "Every dataset: ONE metadata release per item, by first_informative over 2014 → 2018 → 2023 (the earliest release with a path of depth >= 2); within it, the first path that starts with the root category (single label).",
+    "promotion": "a leaf with fewer than 10 items with train interactions is merged into its nearest non-root ancestor with >= 10 train items"
+  },
+  "main_taxonomy": {
+    "items_valid_main": 89514,
+    "items_valid_variant": 71581,
+    "items_valid_in_both": 71581,
+    "items_valid_only_main": 17933,
+    "items_valid_only_variant": 0,
+    "same_leaf_name_percent_of_both": 99.7597,
+    "same_level2_name_percent_of_both": 100.0
+  },
+  "item_paths_sha256": "42e67a7db42de0253543140ae1f4eb45b96ece63d6d9df3680b10f6f8906b5d8",
+  "item_train_degree_sha256": "bec88da8d6a806c24f9682b4cd7ab6565044c5b1d2bcfbdbd97d2e644ba20fc7",
+  "split_sha256": {
+    "train": "f2c0920a65359d5b90ea3a257fbeb555536f50415e709334c9705431eef52b8b",
+    "validation": "4a6e0d787e0fc4d0bca4236c0223f61ff408d86943fae66b1c964304bee0a3d6",
+    "test": "fd568c805df9cb75de98c6798bdc998a18a99d98ea350016d9bc2060ab3dd34a"
+  },
+  "files_sha256": {
+    "item_leaf.npy": "b87ee2c5f6edb921395059ebe1f21d7212d40721152b0368f6d4950ad34dd961",
+    "item_level2.npy": "7e0d2e5edf39d8e0ebf9c2e956a4659a8c577c4520ce41f534968e02026cfdbd",
+    "item_root.npy": "667d7319c44cd700a34ee5e57a70ace516907c44dc7b6d787482a6ae7c86c3b9",
+    "valid.npy": "530c0f4d5a61c8831586090629862efdd70be6f369caf144d63cab074c837358",
+    "status.npy": "6647ecba14ec80fffea173a483c75810bc31e37e01f4d61ed1172b5751d7afeb",
+    "leaf_to_level2.npy": "b834411c63e2c7ac8a3ed2c0da01b359d00e2d9906bba7b086e0da329dddd77f",
+    "names.json": "2fb7400d55213650b61a903ff70bc4c9fc9a738fe0f1d8feed5ac806cf14955f"
+  }
+}

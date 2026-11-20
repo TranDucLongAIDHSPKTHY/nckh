@@ -1,0 +1,91 @@
+{
+  "root_category": "Video Games",
+  "threshold": 10,
+  "catalog_items": 16882,
+  "valid_items": 16718,
+  "valid_train_items": 16712,
+  "coverage_percent": 99.0286,
+  "train_items": 16875,
+  "coverage_train_percent": 99.0341,
+  "levels": {
+    "leaf": 241,
+    "level2": 19,
+    "root": 1
+  },
+  "status_counts": {
+    "retained": 15227,
+    "promoted": 1491,
+    "invalid_root_only": 62,
+    "invalid_no_supported_ancestor": 11,
+    "metadata_missing": 91,
+    "invalid_foreign_root": 0
+  },
+  "leaf_train_support": {
+    "min": 1,
+    "median": 21.0,
+    "max": 1995
+  },
+  "validation_or_test_used": false,
+  "status_codes": {
+    "retained": 0,
+    "promoted": 1,
+    "invalid_root_only": 2,
+    "invalid_no_supported_ancestor": 3,
+    "metadata_missing": 4,
+    "invalid_foreign_root": 5
+  },
+  "kind": "coverage_placebo",
+  "variant": "release_2018_placebo_s2",
+  "dataset": "video-games",
+  "source_variant": "release_2018",
+  "seed": 2,
+  "removed_items": 91,
+  "removed_by_popularity": {
+    "0": 1,
+    "1-5": 39,
+    "6-10": 26,
+    ">=11": 25
+  },
+  "lost_by_popularity_in_variant": {
+    "0": 1,
+    "1-5": 39,
+    "6-10": 26,
+    ">=11": 25
+  },
+  "matching": "level-2 group of the main taxonomy x popularity stratum of the train degree",
+  "rule": {
+    "merge_threshold": 10,
+    "levels": [
+      "leaf",
+      "level2",
+      "root"
+    ],
+    "path_choice": "Every dataset: ONE metadata release per item, by first_informative over 2014 → 2018 → 2023 (the earliest release with a path of depth >= 2); within it, the first path that starts with the root category (single label).",
+    "promotion": "a leaf with fewer than 10 items with train interactions is merged into its nearest non-root ancestor with >= 10 train items"
+  },
+  "main_taxonomy": {
+    "items_valid_main": 16809,
+    "items_valid_variant": 16718,
+    "items_valid_in_both": 16718,
+    "items_valid_only_main": 91,
+    "items_valid_only_variant": 0,
+    "same_leaf_name_percent_of_both": 100.0,
+    "same_level2_name_percent_of_both": 100.0
+  },
+  "item_paths_sha256": "596cd637e6fed30409d34fb87c99224bb6b4fa43cc3144ece4f5ea4fecb83c62",
+  "item_train_degree_sha256": "e0cddea2ecddb872fef7c9f3c2dbb9db3e7bbf33f1bc79eeaef9832af9695be1",
+  "split_sha256": {
+    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
+    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
+    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+  },
+  "files_sha256": {
+    "item_leaf.npy": "1c85c13ead84b7fda50870cab4a1f2d652cad357887bb9ae022a3457b41d7424",
+    "item_level2.npy": "3f7f66ccd6d2ebd91f6a3939c6497f78dbb2c650bf70192bc061b8d864245807",
+    "item_root.npy": "53afc11b3b7edd294969070e76ce1f4ca7fcb34b0143b82735b5891e93c7294e",
+    "valid.npy": "5c5af605c37b2f2ae4c6585775a67d4c92f7c82df95483307b84beedc8783fe6",
+    "status.npy": "4dc0c4603db904805cd96b338751114943cfaa7b67e5d35d863d2f70aff02130",
+    "leaf_to_level2.npy": "a951b6eefda2fba39532affcd9d3bff7a2f1ad1370a46f429c0ea4c2dc6ffe74",
+    "names.json": "ed5ea345da47cf2fcd8eb929d16c83865c0ad23abd203b688751ca1fb66751f2"
+  }
+}

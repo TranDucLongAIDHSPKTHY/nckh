@@ -2,9 +2,10 @@
 structure.
 
     python -m taxsem.experiments.build_controls --datasets amazon-book video-games --models LightGCN SimGCL
+    python -m taxsem.experiments.build_controls --sensitivity        # the taxonomy sensitivity variants
 
 Output: log/<Model>/<dataset>/<tag>/seed<k>/controls/kmeans_<level>_n<n_init>_s<seed>.npy (+ .json with the inertia),
-controls_manifest.json and controls.log.
+controls_manifest.json and controls.log (controls_<variant>/ with --sensitivity).
 Validation and test are not used.
 """
 
@@ -18,17 +19,19 @@ import numpy as np
 
 from taxsem import common, runtime
 from taxsem.data.dataset import Dataset
-from taxsem.experiments.context import controls_dir, kmeans_file, load_run
+from taxsem.experiments.context import (controls_config, controls_dir, kmeans_file, load_run, load_taxonomy,
+                                        sensitivity_views)
 from taxsem.prior import controls as control_lib
 
 logger = logging.getLogger("taxsem")
 
 
-def build(dataset_name, model, seed, data, settings, tag="main", allow_smoke=False):
+def build(dataset_name, model, seed, data, settings, tag="main", allow_smoke=False, variant=None):
     _, _, items = load_run(dataset_name, model, seed, tag=tag, allow_smoke=allow_smoke)
-    taxonomy = data.taxonomy()
-    directory = controls_dir(dataset_name, model, seed, tag)
-    report = {"dataset": dataset_name, "model": model, "seed": seed, "controls_settings": settings, "files": {}, "checks": {}}
+    taxonomy = load_taxonomy(data, variant)
+    directory = controls_dir(dataset_name, model, seed, tag, variant)
+    report = {"dataset": dataset_name, "model": model, "seed": seed, "taxonomy_variant": variant,
+              "controls_settings": settings, "files": {}, "checks": {}}
     for level in ("leaf", "level2"):
         labels = taxonomy["labels"][level]
         groups = control_lib.num_groups(labels)
@@ -85,21 +88,31 @@ def main(argv=None):
     parser.add_argument("--models", nargs="+", default=experiment["models"])
     parser.add_argument("--seeds", nargs="+", type=int, default=experiment["seeds"])
     parser.add_argument("--smoke", action="store_true", help="use the trial runs (tag smoke)")
+    parser.add_argument("--sensitivity", action="store_true",
+                        help="controls of the taxonomy sensitivity variants and their coverage placebos "
+                             "(configs/experiment.json) instead of the main taxonomy")
     args = parser.parse_args(argv)
     runtime.configure_logging()
     tag = "smoke" if args.smoke else "main"
     for dataset_name in args.datasets:
+        views = sensitivity_views(experiment, dataset_name) if args.sensitivity else [None]
+        if not views:
+            logger.info("Skip Controls: dataset=%s has no taxonomy sensitivity variant", dataset_name)
+            continue
         data = Dataset(dataset_name)
-        for model in args.models:
-            for seed in args.seeds:
-                handler = runtime.add_file_handler(controls_dir(dataset_name, model, seed, tag) / "controls.log")
-                try:
-                    logger.info("Start Controls: dataset=%s model=%s seed=%d tag=%s", dataset_name, model, seed, tag)
-                    report = build(dataset_name, model, seed, data, experiment["controls"], tag, args.smoke)
-                    logger.info("Controls Checked: %d checks passed; inertia=%s", len(report["checks"]),
-                                json.dumps(report["inertia"]))
-                finally:
-                    runtime.remove_handler(handler)
+        for variant in views:                                   # the main taxonomy, or the variant and its placebos
+            settings = controls_config(experiment, variant)
+            for model in args.models:
+                for seed in args.seeds:
+                    handler = runtime.add_file_handler(controls_dir(dataset_name, model, seed, tag, variant) / "controls.log")
+                    try:
+                        logger.info("Start Controls: dataset=%s model=%s seed=%d tag=%s taxonomy_variant=%s",
+                                    dataset_name, model, seed, tag, variant)
+                        report = build(dataset_name, model, seed, data, settings, tag, args.smoke, variant)
+                        logger.info("Controls Checked: %d checks passed; inertia=%s", len(report["checks"]),
+                                    json.dumps(report["inertia"]))
+                    finally:
+                        runtime.remove_handler(handler)
     return 0
 
 

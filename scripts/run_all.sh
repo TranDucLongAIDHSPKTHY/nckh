@@ -4,8 +4,9 @@
 # (configs/models.json → <model>.tuning.enabled) are tuned first.
 # Safe to run again after an interruption: finished runs, controls and sweep rows are skipped; an interrupted training
 # run resumes from last_model.pt. The test split is opened only after the selection of every dataset is finished.
+# The taxonomy sensitivity taxonomies (python -m taxsem.experiments.build_sensitivity_taxonomy) are built before the freeze.
 #
-#   bash scripts/run_all.sh >> log/run_all.log 2>&1     # the real run (both protocol stages must be frozen)
+#   mkdir -p log && bash scripts/run_all.sh >> log/run_all.log 2>&1     # the real run (both protocol stages must be frozen)
 #   DRY_RUN=1 bash scripts/run_all.sh                    # print the commands only, run nothing
 #   DEVICE=cpu bash scripts/run_all.sh                   # device: auto (default: GPU if available, otherwise CPU)
 set -euo pipefail
@@ -50,19 +51,25 @@ for ds in "${DATASETS[@]}"; do
   done
 done
 
-# 2. K-means controls
+# 2. K-means controls (the main taxonomy, then the taxonomy sensitivity variants and their coverage placebos)
 step "Build Controls"
 run python -m taxsem.experiments.build_controls
+step "Build Controls: taxonomy sensitivity"
+run python -m taxsem.experiments.build_controls --sensitivity
 
 # 3. Validation sweep and selection
 for ds in "${DATASETS[@]}"; do
   step "Sweep: dataset=$ds"
   run python -m taxsem.experiments.sweep --datasets "$ds" --device "$DEVICE"
+  step "Sweep: dataset=$ds (taxonomy sensitivity)"
+  run python -m taxsem.experiments.sweep --datasets "$ds" --sensitivity --device "$DEVICE"
 done
 step "Select Configurations"
 run python -m taxsem.experiments.select_configs
+step "Select Configurations: taxonomy sensitivity"
+run python -m taxsem.experiments.select_configs --sensitivity
 
-# 4. Test, opened once per dataset
+# 4. Test, opened once per dataset (the taxonomy sensitivity variant and its placebos are scored in the same opening)
 for ds in "${DATASETS[@]}"; do
   if [ -f "results/$ds/test_manifest.json" ]; then
     step "Skip Test: dataset=$ds (already opened)"

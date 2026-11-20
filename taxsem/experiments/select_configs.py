@@ -1,9 +1,11 @@
 """Selection step – Choose w by the frozen rule (validation only) for every (dataset, model, seed, arm, level, source,
 threshold).
 
-    python -m taxsem.experiments.select_configs [--smoke]
+    python -m taxsem.experiments.select_configs [--smoke] [--sensitivity]
 
-Output: results/<dataset>/selection.csv (its hash in results/<dataset>/selection.sha256) and selection.log.
+Output: results/<dataset>/selection.csv (its hash in results/<dataset>/selection.sha256) and selection.log
+(results/<dataset>/sensitivity_<view>/ with --sensitivity, for the taxonomy sensitivity variant and each of its coverage
+placebos; only the main selection threshold is used there).
 """
 
 import argparse
@@ -13,7 +15,7 @@ import logging
 import sys
 
 from taxsem import common, runtime
-from taxsem.experiments.context import result_path
+from taxsem.experiments.context import result_path, selection_config, sensitivity_views
 from taxsem.prior import selection
 
 logger = logging.getLogger("taxsem")
@@ -59,28 +61,36 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--datasets", nargs="+", default=experiment["datasets"])
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--sensitivity", action="store_true",
+                        help="select on the taxonomy sensitivity variants and their coverage placebos "
+                             "(configs/experiment.json; main threshold only)")
     args = parser.parse_args(argv)
     runtime.configure_logging()
     for dataset_name in args.datasets:
-        source = result_path(dataset_name, "validation_sweep.csv", args.smoke)
-        if not source.is_file():
-            logger.info("Skip Selection: dataset=%s (%s does not exist)", dataset_name, source)
+        views = sensitivity_views(experiment, dataset_name) if args.sensitivity else [None]
+        if not views:
+            logger.info("Skip Selection: dataset=%s has no taxonomy sensitivity variant", dataset_name)
             continue
-        handler = runtime.add_file_handler(result_path(dataset_name, "selection.log", args.smoke))
-        try:
-            chosen = select_dataset(read_rows(source), experiment["selection"])
-            output = result_path(dataset_name, "selection.csv", args.smoke)
-            fields = ["threshold", "primary"] + [k for k in chosen[0] if k not in ("threshold", "primary")]
-            with output.open("w", encoding="utf-8", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=fields)
-                writer.writeheader()
-                writer.writerows(chosen)
-            digest = common.sha256_file(output)
-            output.with_suffix(".sha256").write_text(digest + "\n", encoding="utf-8")
-            logger.info("Selection Written: dataset=%s rows=%d thresholds=%s file=%s sha256=%s", dataset_name,
-                        len(chosen), sorted({c["threshold"] for c in chosen}), output, digest)
-        finally:
-            runtime.remove_handler(handler)
+        for variant in views:                                   # the main taxonomy, or the variant and its placebos
+            source = result_path(dataset_name, "validation_sweep.csv", args.smoke, variant)
+            if not source.is_file():
+                logger.info("Skip Selection: dataset=%s (%s does not exist)", dataset_name, source)
+                continue
+            handler = runtime.add_file_handler(result_path(dataset_name, "selection.log", args.smoke, variant))
+            try:
+                chosen = select_dataset(read_rows(source), selection_config(experiment, variant))
+                output = result_path(dataset_name, "selection.csv", args.smoke, variant)
+                fields = ["threshold", "primary"] + [k for k in chosen[0] if k not in ("threshold", "primary")]
+                with output.open("w", encoding="utf-8", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(chosen)
+                digest = common.sha256_file(output)
+                output.with_suffix(".sha256").write_text(digest + "\n", encoding="utf-8")
+                logger.info("Selection Written: dataset=%s taxonomy_variant=%s rows=%d thresholds=%s file=%s sha256=%s",
+                            dataset_name, variant, len(chosen), sorted({c["threshold"] for c in chosen}), output, digest)
+            finally:
+                runtime.remove_handler(handler)
     return 0
 
 

@@ -1,7 +1,9 @@
 # Protocol – The role of taxonomy semantics in representation learning for graph-based recommendation
 
 STATUS: APPROVED and FROZEN (21/11/2026; 3 datasets). Both stages were frozen on 21/11/2026, before any training run;
-the hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`. The freeze commands:
+stage full was frozen again on 21/11/2026, still before any training run, to add the taxonomy sensitivity analysis
+(section 13); stage base is unchanged. The hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
+The freeze commands:
 
 - Stage base (data and base models, required before training):
   `python -m taxsem.protocol.freeze --stage base --freeze --note "..."`
@@ -136,10 +138,51 @@ Roles of the three datasets:
   - Consequence: the leaf level is little affected, since each leaf still groups items of one category. Level 2 and the
     leaf + parent source are split in two, so the semantic signal at these levels may be underestimated. Conclusions for
     RQ2 must state this limitation.
-  - Sensitivity analysis (proposed, awaiting approval), at the leaf and level-2 levels, additive arm:
-    - Video Games and Arts-Crafts-Sewing: taxonomy from the 2018 release only (a single tree; 17 and 11 level-2 groups;
-      coverage 99.03% and 95.34%);
-    - Amazon-Book: taxonomy from the 2023 + 2018 trees only, dropping items labelled only in 2014.
+  - **Taxonomy sensitivity analysis** (declared before any training or result; statistics in section 11), at the leaf and
+    level-2 levels, additive arm. The same rule as the main taxonomy, applied to fewer releases:
+    - Video Games and Arts-Crafts-Sewing: the 2018 release only (a single tree);
+    - Amazon-Book: the 2018 and 2023 releases only.
+  - **What the variants change, measured on the built taxonomies** (`data/processed/<dataset>/taxonomy_<variant>/
+    taxonomy_manifest.json`). Dropping a release also drops the items that only that release describes, so a variant
+    differs from the main taxonomy in its labels and in the items it labels:
+
+    | | Leaves | Level 2 | Item coverage | Items labelled by the main taxonomy but not by the variant | Same leaf / level-2 name, among the items labelled by both |
+    |---|---|---|---|---|---|
+    | Amazon-Book, 2018 + 2023 | 258 | 35 | 78.15% (main 97.72%) | 17,930 | 97.8% / 99.0% |
+    | Video Games, 2018 | 210 | 17 | 99.03% (main 99.57%) | 91 | 60.3% / 66.1% |
+    | Arts-Crafts-Sewing, 2018 | 318 | 11 | 95.34% (main 97.53%) | 466 | 57.7% / 64.6% |
+
+  - **Why Amazon-Book loses 17,930 labelled items** (checked on 21/11/2026; not an id-matching or parsing problem):
+    - All of them have Kindle-style ASINs (`B0…`; 2.2% of the items that keep their label do), and all were labelled from
+      the 2014 release. The 2018 Books file has no record of its own for them and the 2023 Books file has one (for a single
+      item). Of the 17,929 without a record, 14,607 are not mentioned anywhere in either file; the others appear only in
+      the text of other records (3,303 in the 2018 file, 62 in the 2023 file).
+    - The ids are read exactly as for the main taxonomy (`asin` in 2014 and 2018, `parent_asin` in 2023), so this is not a
+      parsing error. These e-books are presumably listed under the separate Kindle Store category of the later releases;
+      those files are not part of this study's data, so this was not checked. A path under "Kindle Store" does not start
+      with the root category "Books", so the rule of this section would most likely reject it (`invalid_foreign_root`) even
+      if those files were added. The labels are therefore not recoverable under this protocol, and the variant keeps them
+      removed.
+    - The loss is not random: 14,135 of the 17,930 are in "Literature & Fiction" (36.6% of that group) and "Gay & Lesbian"
+      loses 668 of 671. It is also larger exactly where the primary metric is: 24.4% of the labelled LT items (7,507 of
+      30,762) and 25.4% of the labelled NC items (507 of 2,000) lose their label, against 17.7% of the Warm items.
+    - On the 71,584 items labelled by both taxonomies, 97.8% of the leaf names and 99.0% of the level-2 names are the same.
+      On Amazon-Book the variant is therefore mostly **the main taxonomy with those items removed**, not a different tree;
+      a difference between the two cannot be read as an effect of the tree without a control for the lost coverage. On
+      Video Games and Arts-Crafts-Sewing the trees do differ (a little over half of the leaf names agree) and the loss is
+      small (91 and 466 items).
+  - **Coverage placebos** are that control. A placebo is the main taxonomy with the same number of labels removed at random,
+    matched cell by cell to the labels the variant lost (cell = level-2 group of the main taxonomy × popularity stratum of
+    the train degree: 0, 1–5, 6–10, ≥ 11), then rebuilt with the same rule (`taxsem/experiments/
+    build_sensitivity_taxonomy.py`). Three placebos per dataset (seeds 0, 1, 2), each with its own controls, sweep and
+    selection. Then:
+    - placebo − main is the effect of the lost coverage alone (same trees, fewer labels);
+    - variant − placebo is the effect beyond it: which items lost their labels, and the change of tree.
+  - Reading rule, declared in advance (`configs/experiment.json` → `taxonomy_sensitivity.criterion`): the conclusion is
+    robust to the taxonomy releases if, for the leaf level and the groups LT and NC, (real − shuffle) and (real − K-means)
+    keep the sign they have under the main taxonomy. If a sign changes: when the placebo changes it too, the change is a
+    coverage effect; when it does not and the interval of (variant − placebo) excludes zero, it is due to the labels of the
+    items the variant lost; otherwise it is unresolved. The level-2 results are reported next to the leaf results.
 
 ## 4. Item groups (by number of TRAIN interactions)
 
@@ -205,6 +248,9 @@ Roles of the three datasets:
     20/11/2026 several combinations gave exactly the same clustering.
   - A source with the same labels as another source reuses its result instead of being scored again.
 - K-means is a control that stands for the prototype idea of NCL; it is not NCL.
+- Taxonomy sensitivity views (the variant and its coverage placebos, section 3) use the same sources at the leaf and
+  level-2 levels only (real, 5 shuffles, 3 K-means with n_init = 3); they have no root, no leaf + parent source and no
+  n_init sensitivity. Their K-means controls are fitted on their own labels and stored in `controls_<view>/`.
 
 ## 7. Arms (every arm: w = 0 returns exactly the base model)
 
@@ -226,6 +272,7 @@ Prototypes are always computed on the vectors of the base checkpoint.
   - The choice is made separately for every (dataset, model, seed, arm, level, source).
   - In the direction_d11 arm, w = 0 corresponds to D11 alone.
 - Sources are always compared at the same threshold, never at the same w.
+- Taxonomy sensitivity views: the base model and the additive arm only, and the main threshold (99.5%) only.
 
 ## 9. Metrics and evaluation
 
@@ -242,6 +289,10 @@ Prototypes are always computed on the vectors of the base checkpoint.
 - Opened once per dataset, scoring the base models and every selected configuration at every threshold.
 - Command: `python -m taxsem.experiments.final_test --dataset <dataset>`.
 - Before the test is opened for a dataset, its sweep and selection steps must be finished.
+- The taxonomy sensitivity variant and its placebos (section 3) are scored in the same single opening, from their own
+  selection files. The test step refuses to open the split, and records nothing, if one of those selections is missing:
+  they could not be added to a split that is opened once. The hash recorded in `results/test_registry.json` is then the
+  hash of the hashes of all the selection files.
 
 ## 11. Statistical analysis
 
@@ -259,6 +310,13 @@ Prototypes are always computed on the vectors of the base checkpoint.
   - D11 ≥ taxonomy on LT.
 - The 2×2 design and RQ2 (comparison of levels and sources): secondary analyses, reported descriptively with confidence
   intervals.
+- Taxonomy sensitivity (`results/<dataset>/statistics_sensitivity.csv`): descriptive, outside the Holm family, main
+  threshold, additive arm, leaf and level 2, {real − shuffle, real − K-means}, every model, groups LT, NC and overall. Per
+  row: the paired per-user difference under the main taxonomy, under the variant and under the placebos (their mean), each
+  with a 95% bootstrap interval; the total change (variant − main); the coverage effect (placebo − main); the effect beyond
+  coverage (variant − placebo); whether the sign is kept; and the reading of section 3. `robust` is 1 for a model if the
+  sign is kept in every row of the criterion (leaf level, groups LT and NC). The users are the same under every taxonomy, so
+  all differences between taxonomies are paired per user.
 - How these are computed (`taxsem.experiments.analyze`; main threshold, paired per-user differences, mean over the
   seeds, 95% bootstrap interval):
   - Replication (`results/statistics_replication.csv`): one row per criterion and replication dataset, with `met` and
@@ -275,15 +333,18 @@ Prototypes are always computed on the vectors of the base checkpoint.
 | Step | Command | Output |
 |---|---|---|
 | 1. Data | `python -m taxsem.data.prepare --dataset <dataset>` | `data/processed/<dataset>/` (+ `prepare.log`) |
+| 1b. Taxonomy sensitivity (before the freeze) | `python -m taxsem.experiments.build_sensitivity_taxonomy` | `data/processed/<dataset>/taxonomy_<view>/` for the variant and each placebo (+ `build.log`) |
 | 2. Training | `python -m taxsem.models.tune …`, `python -m taxsem.models.train …` | `log/<Model>/<dataset>/<tag>/seed<k>/`: `training.log`, `config_resolved.json`, `environment.json`, `validation_metrics.json`, `best_validation_model.pt`, `last_model.pt`, `vectors.npz`, `run_manifest.json` |
-| 3. Controls | `python -m taxsem.experiments.build_controls` | `log/<Model>/<dataset>/main/seed<k>/controls/` (+ `controls.log`) |
-| 4. Validation sweep | `python -m taxsem.experiments.sweep` | `results/<dataset>/validation_sweep.csv` (+ `.log`) |
-| 5. Selection | `python -m taxsem.experiments.select_configs` | `results/<dataset>/selection.csv` (+ `.sha256`, `.log`) |
-| 6. Test | `python -m taxsem.experiments.final_test --dataset <dataset>` | `results/<dataset>/test_metrics.csv`, `test_per_user/`, `test_manifest.json`, `test.log`; `results/test_registry.json` |
-| 7. Statistics | `python -m taxsem.experiments.analyze` | `results/<dataset>/statistics_contrasts.csv`, `statistics_secondary.csv`, `statistics_descriptive.csv`, `statistics.log`; `results/statistics_replication.csv` |
+| 3. Controls | `python -m taxsem.experiments.build_controls` (+ `--sensitivity`) | `log/<Model>/<dataset>/main/seed<k>/controls/` (+ `controls.log`); `controls_<view>/` with `--sensitivity` |
+| 4. Validation sweep | `python -m taxsem.experiments.sweep` (+ `--sensitivity`) | `results/<dataset>/validation_sweep.csv` (+ `.log`); `results/<dataset>/sensitivity_<view>/` with `--sensitivity` |
+| 5. Selection | `python -m taxsem.experiments.select_configs` (+ `--sensitivity`) | `results/<dataset>/selection.csv` (+ `.sha256`, `.log`); the same in `sensitivity_<view>/` |
+| 6. Test | `python -m taxsem.experiments.final_test --dataset <dataset>` | `results/<dataset>/test_metrics.csv`, `test_per_user/`, `test_manifest.json`, `test.log`; `results/test_registry.json`; `test_metrics.csv` and `test_per_user/` also in `sensitivity_<view>/` (same opening) |
+| 7. Statistics | `python -m taxsem.experiments.analyze` | `results/<dataset>/statistics_contrasts.csv`, `statistics_secondary.csv`, `statistics_descriptive.csv`, `statistics_sensitivity.csv`, `statistics.log`; `sensitivity_<view>/statistics_descriptive.csv`; `results/statistics_replication.csv` |
 
 All steps can be chained with `bash scripts/run_all.sh` (it stops unless both stages are frozen; `DRY_RUN=1` prints the
 commands only). Every step that uses PyTorch takes `--device auto` by default: the GPU when available, otherwise the CPU.
+The taxonomy sensitivity taxonomies (step 1b) are built before the freeze, because their manifests are frozen files; they
+need only the train degrees, so the base models are not retrained and the base stage of the freeze is unchanged.
 
 Every log line has the form `time | level | module | message`.
 
@@ -292,6 +353,11 @@ Every log line has the form `time | level | module | message`.
   - Measured on an RTX 4060 Ti while the GPU was running another job: about 1.3 s per evaluation on Amazon-Book, i.e.
     about 36 minutes per checkpoint and about 6 hours for 10 checkpoints (2 models × 5 seeds).
   - Video Games and Arts-Crafts-Sewing are much faster, since they have fewer items (16,882 and 21,050, against 91,599).
+- Taxonomy sensitivity (4 views per dataset: the variant and 3 placebos; additive arm, leaf and level 2, 9 sources per
+  level, main threshold): 1 + 9 × 2 × 16 = 289 evaluations per view and checkpoint, 1,156 per checkpoint. On
+  Amazon-Book, at the measured 1.3 s per evaluation, about 25 minutes per checkpoint and about 4.2 hours for the 10
+  checkpoints, on top of the main sweep. K-means: 24 fits per checkpoint (6 per view), against 18 for the main controls.
+  Test: 19 configurations per view and checkpoint, about 16 s on Amazon-Book. The other two datasets are much cheaper.
 - Training is the most expensive part. Each dataset needs 5 LightGCN runs and 7 SimGCL runs (3 tuning runs, the one of
   the chosen value reused as seed 42, plus 4 other seeds); 36 runs for the three datasets.
   - LightGCN on Amazon-Book takes about 55 seconds per epoch while the GPU runs another job (measured 20/11/2026).
@@ -308,3 +374,4 @@ Every log line has the form `time | level | module | message`.
 
 | Date | Change | Reason | Approved by |
 |---|---|---|---|
+| 21/11/2026 | Taxonomy sensitivity analysis added to stage full (sections 3, 6, 8, 10, 11, 12; configuration, code, and the manifests of the variant and placebo taxonomies). Stage base unchanged | The question about the mixture of category trees (section 3) was left as a proposal. Its Amazon-Book variant turned out to remove 17,930 labelled items, 24% of the labelled LT items, so it could not be read as a different tree; coverage placebos were added to separate the two. Declared before any training run or result | Project supervisor (21/11/2026) |

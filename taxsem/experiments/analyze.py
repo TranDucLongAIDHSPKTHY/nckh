@@ -15,8 +15,15 @@
   (b) real − K-means, in the additive and direction arms, for the leaf, level 2 and leaf + parent levels (RQ2);
   (c) direction_d11 − D11; and the 2×2 design (direction − base, D11 − base, direction_d11 − direction).
 - Descriptive table: every (arm, level, source kind) × threshold, mean over the seeds.
+- Taxonomy sensitivity (statistics_sensitivity.csv; configs/experiment.json → taxonomy_sensitivity), for the datasets that
+  have a variant: for every model, arm, level, contrast ({real − shuffle, real − K-means}) and group, the paired per-user
+  difference under the main taxonomy and under the variant (mean over the seeds, 95% bootstrap interval), their change
+  (variant − main, paired per user, with its interval) and whether the sign is kept. Descriptive, no p-value, outside the
+  Holm family. `robust` is 1 for a model if the sign is kept in every row of the declared criterion (leaf level, groups
+  LT and NC).
 Output: results/<dataset>/statistics_contrasts.csv, statistics_secondary.csv, statistics_descriptive.csv,
-statistics.log; results/statistics_replication.csv.
+statistics_sensitivity.csv, statistics.log; results/<dataset>/sensitivity_<variant>/statistics_descriptive.csv;
+results/statistics_replication.csv.
 """
 
 import argparse
@@ -28,7 +35,7 @@ import sys
 import numpy as np
 
 from taxsem import common, runtime
-from taxsem.experiments.context import result_path
+from taxsem.experiments.context import result_path, sensitivity_spec, sensitivity_views
 from taxsem.experiments.final_test import config_id
 from taxsem.stats import paired
 
@@ -44,11 +51,12 @@ def source_kind(source):
     return source.split("_s")[0] if source not in ("-", "real") else source
 
 
-def per_user_values(dataset, model, seeds, keys_by_seed, group, metric):
-    """Per-user metric averaged over the seeds; keys_by_seed: {seed: [config_id, ...]} (averaged over the list)."""
+def per_user_values(dataset, model, seeds, keys_by_seed, group, metric, variant=None):
+    """Per-user metric averaged over the seeds; keys_by_seed: {seed: [config_id, ...]} (averaged over the list).
+    variant: a taxonomy sensitivity variant (its own per-user files), None for the main taxonomy."""
     users_ref, stacked = None, []
     for seed in seeds:
-        store = np.load(result_path(dataset, "test_per_user") / "{}_seed{}.npz".format(model, seed))
+        store = np.load(result_path(dataset, "test_per_user", variant=variant) / "{}_seed{}.npz".format(model, seed))
         users = store["users::{}".format(group)]
         if users_ref is None:
             users_ref = users
@@ -126,6 +134,97 @@ def secondary(dataset, models, stats_cfg, seeds, threshold):
                              "difference": diff.mean(),
                              "relative": diff.mean() / values_b.mean() if values_b.mean() else float("nan"),
                              "ci_low": low, "ci_high": high, "threshold": threshold})
+    return rows
+
+
+def reading(same_sign, placebo_same_sign, excludes_zero):
+    """The reading of one row, declared in advance (configs/experiment.json → taxonomy_sensitivity.criterion)."""
+    if same_sign:
+        return "sign kept"
+    if placebo_same_sign is None:
+        return "sign changed"
+    if not placebo_same_sign:
+        return "sign changed, also by the placebo: coverage effect"
+    return "sign changed, not by the placebo: labels of the lost items" if excludes_zero else "sign changed, unresolved"
+
+
+def sensitivity(dataset, experiment, seeds, threshold):
+    """Taxonomy sensitivity (protocol section 11): the contrasts of the main taxonomy next to those of the variant and of
+    its coverage placebos (mean of the placebos). The total change (variant - main) is split into the effect of coverage
+    (placebo - main) and the effect beyond it (variant - placebo: which items lost their labels)."""
+    cfg, stats_cfg, metric = experiment["taxonomy_sensitivity"], experiment["statistics"], "recall@20"
+    spec = sensitivity_spec(experiment, dataset)
+    variant, placebos = spec["name"], sensitivity_views(experiment, dataset)[1:]
+    views = [None, variant] + placebos
+    selection = {view: read_csv(result_path(dataset, "selection.csv", variant=view)) for view in views}
+    manifest = {view: common.read_json(common.processed_dir(dataset) / (
+        "taxonomy" if view is None else "taxonomy_{}".format(view)) / "taxonomy_manifest.json") for view in views}
+
+    def contrast(view, model, arm, level, kind, group):
+        keys = cell_keys(selection[view], model, seeds, (arm, level, "real"), threshold)
+        control = cell_keys(selection[view], model, seeds, (arm, level, kind), threshold)
+        users, real_values = per_user_values(dataset, model, seeds, keys, group, metric, view)
+        users_control, control_values = per_user_values(dataset, model, seeds, control, group, metric, view)
+        if not np.array_equal(users, users_control):
+            raise RuntimeError("The users differ between the two cells of {}".format(kind))
+        return users, real_values - control_values, float(control_values.mean())
+
+    def interval(values):
+        return paired.bootstrap_ci(values, stats_cfg["bootstrap"], stats_cfg["confidence"], stats_cfg["random_seed"])
+
+    def columns(prefix, values, control_mean):
+        low, high = interval(values)
+        return {prefix + "_difference": values.mean(), prefix + "_ci_low": low, prefix + "_ci_high": high,
+                prefix + "_relative": values.mean() / control_mean if control_mean else float("nan")}
+
+    rows = []
+    for model in experiment["models"]:
+        for arm in cfg["arms"]:
+            for level in cfg["levels"]:
+                for name in cfg["contrasts"]:
+                    kind = name.split("-")[1]
+                    for group in cfg["groups"]:
+                        users_main, diff_main, control_main = contrast(None, model, arm, level, kind, group)
+                        users_variant, diff_variant, control_variant = contrast(variant, model, arm, level, kind, group)
+                        if not np.array_equal(users_main, users_variant):
+                            raise RuntimeError("The users differ between the main taxonomy and the variant")
+                        change = diff_variant - diff_main
+                        row = {"dataset": dataset, "variant": variant, "releases": "+".join(spec["releases"]),
+                               "model": model, "arm": arm, "level": level, "contrast": name, "group": group,
+                               "metric": metric, "users": len(change)}
+                        row.update(columns("main", diff_main, control_main))
+                        row.update(columns("variant", diff_variant, control_variant))
+                        low_change, high_change = interval(change)
+                        row.update({"change": change.mean(), "change_ci_low": low_change, "change_ci_high": high_change,
+                                    "same_sign": int(np.sign(diff_main.mean()) == np.sign(diff_variant.mean()))})
+                        placebo_same_sign, excludes_zero = None, None
+                        if placebos:
+                            results = [contrast(view, model, arm, level, kind, group) for view in placebos]
+                            if any(not np.array_equal(users_main, r[0]) for r in results):
+                                raise RuntimeError("The users differ between the main taxonomy and a placebo")
+                            diff_placebo = np.mean([r[1] for r in results], axis=0)
+                            row.update(columns("placebo", diff_placebo, float(np.mean([r[2] for r in results]))))
+                            coverage, beyond = diff_placebo - diff_main, diff_variant - diff_placebo
+                            for label, values in (("coverage_effect", coverage), ("beyond_coverage", beyond)):
+                                low, high = interval(values)
+                                row.update({label: values.mean(), label + "_ci_low": low, label + "_ci_high": high})
+                            placebo_same_sign = int(np.sign(diff_main.mean()) == np.sign(diff_placebo.mean()))
+                            excludes_zero = int(row["beyond_coverage_ci_low"] > 0 or row["beyond_coverage_ci_high"] < 0)
+                            row.update({"placebo_same_sign": placebo_same_sign,
+                                        "beyond_coverage_excludes_zero": excludes_zero})
+                        row.update({"reading": reading(row["same_sign"], placebo_same_sign, excludes_zero),
+                                    "main_groups": manifest[None]["levels"][level],
+                                    "variant_groups": manifest[variant]["levels"][level],
+                                    "main_coverage_percent": manifest[None]["coverage_percent"],
+                                    "variant_coverage_percent": manifest[variant]["coverage_percent"],
+                                    "in_criterion": int(level == "leaf" and group in ("long_tail_1_10", "near_cold_1_5")),
+                                    "threshold": threshold})
+                        rows.append(row)
+    for model in experiment["models"]:
+        model_rows = [r for r in rows if r["model"] == model]
+        robust = int(all(r["same_sign"] for r in model_rows if r["in_criterion"]))
+        for r in model_rows:
+            r["robust"] = robust
     return rows
 
 
@@ -248,6 +347,23 @@ def main(argv=None):
             selection = read_csv(result_path(dataset, "selection.csv"))
             write(result_path(dataset, "statistics_descriptive.csv"),
                   descriptive(dataset, selection, read_csv(result_path(dataset, "test_metrics.csv"))))
+            views = sensitivity_views(experiment, dataset)
+            if views:
+                for view in views:
+                    write(result_path(dataset, "statistics_descriptive.csv", variant=view),
+                          descriptive(dataset, read_csv(result_path(dataset, "selection.csv", variant=view)),
+                                      read_csv(result_path(dataset, "test_metrics.csv", variant=view))))
+                sensitivity_rows = sensitivity(dataset, experiment, seeds, threshold)
+                write(result_path(dataset, "statistics_sensitivity.csv"), sensitivity_rows)
+                for model in experiment["models"]:
+                    model_rows = [r for r in sensitivity_rows if r["model"] == model]
+                    logger.info("Taxonomy Sensitivity: dataset=%s variant=%s model=%s robust=%d (sign kept in %d/%d "
+                                "criterion rows; %d/%d rows overall; readings of the changed rows: %s)", dataset, views[0],
+                                model, model_rows[0]["robust"],
+                                sum(r["same_sign"] for r in model_rows if r["in_criterion"]),
+                                sum(r["in_criterion"] for r in model_rows), sum(r["same_sign"] for r in model_rows),
+                                len(model_rows), dict(collections.Counter(
+                                    r["reading"] for r in model_rows if not r["same_sign"])))
             for row in rows:
                 logger.info("Contrast: dataset=%s %s group=%s %s diff=%+.5f (%+.1f%%) CI=[%+.5f, %+.5f] p=%.4f%s", dataset,
                             row["contrast"], row["group"], row["metric"], row["difference"], 100 * row["relative"],

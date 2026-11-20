@@ -25,7 +25,8 @@ BASE_PATTERNS = ["configs/datasets.json", "configs/models.json", "taxsem/common.
                  "taxsem/data/*.py", "taxsem/eval/*.py", "taxsem/models/*.py", "taxsem/protocol/testlock.py",
                  "data/processed/*/split_manifest.json", "data/processed/*/taxonomy/taxonomy_manifest.json"]
 FULL_PATTERNS = BASE_PATTERNS + ["protocol/PROTOCOL.md", "configs/experiment.json", "taxsem/prior/*.py",
-                                 "taxsem/stats/*.py", "taxsem/experiments/*.py"]
+                                 "taxsem/stats/*.py", "taxsem/experiments/*.py",
+                                 "data/processed/*/taxonomy_*/taxonomy_manifest.json"]   # taxonomy sensitivity variants
 STAGES = {"base": BASE_PATTERNS, "full": FULL_PATTERNS}
 
 

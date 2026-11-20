@@ -38,22 +38,86 @@ def kmeans_file(level, n_init, seed):
     return "kmeans_{}_n{}_s{}.npy".format(level, n_init, seed)
 
 
-def controls_dir(dataset, model, seed, tag="main"):
-    """The K-means controls of a checkpoint live in its own run folder: log/<Model>/<dataset>/<tag>/seed<k>/controls/."""
-    return run_dir(dataset, model, seed, tag) / "controls"
+def sensitivity_spec(experiment, dataset):
+    """The taxonomy-sensitivity variant declared for a dataset in configs/experiment.json, or None.
+    Returns {"name", "releases", "policy", ...}."""
+    return ((experiment.get("taxonomy_sensitivity") or {}).get("variants") or {}).get(dataset)
+
+
+def placebo_name(variant, seed):
+    return "{}_placebo_s{}".format(variant, seed)
+
+
+def sensitivity_views(experiment, dataset):
+    """Names of the taxonomy sensitivity views of a dataset, as they appear in the folder names: the variant, then its
+    coverage placebos (the main labels with the same number of labels removed at random, matched cell by cell).
+    Empty when the dataset has no variant."""
+    spec = sensitivity_spec(experiment, dataset)
+    if not spec:
+        return []
+    return [spec["name"]] + [placebo_name(spec["name"], s) for s in (spec.get("coverage_placebo") or {}).get("seeds", [])]
+
+
+def taxonomy_dirname(variant):
+    return "taxonomy" if variant is None else "taxonomy_{}".format(variant)
+
+
+def controls_config(experiment, variant=None):
+    """Settings of the controls: the main ones, with the overrides declared for the sensitivity analysis (it does not
+    repeat the K-means n_init sensitivity)."""
+    settings = dict(experiment["controls"])
+    if variant is not None:
+        settings.update(experiment["taxonomy_sensitivity"].get("controls", {}))
+    return settings
+
+
+def selection_config(experiment, variant=None):
+    """Selection rule: the main one; the sensitivity views use the main threshold only (their statistics use only that)."""
+    settings = dict(experiment["selection"])
+    if variant is not None:
+        settings.update(experiment["taxonomy_sensitivity"].get("selection", {}))
+    return settings
+
+
+def load_taxonomy(data, variant=None):
+    """The labels of the main taxonomy (variant None) or of a sensitivity variant. A variant is checked against the
+    hashes in its manifest. Kept here, not in taxsem/data, so that the base stage of the freeze is unchanged."""
+    if variant is None:
+        return data.taxonomy()
+    directory = data.directory / taxonomy_dirname(variant)
+    manifest = common.read_json(directory / "taxonomy_manifest.json")
+    for name, digest in manifest["files_sha256"].items():
+        if common.sha256_file(directory / name) != digest:
+            raise RuntimeError("{} does not match the hash in taxonomy_manifest.json".format(directory / name))
+    labels = {level: np.load(directory / "item_{}.npy".format(level)) for level in ("leaf", "level2", "root")}
+    for level, values in labels.items():
+        if values.shape[0] != data.num_items:
+            raise ValueError("taxonomy {} ({}) has {} items, the data has {}".format(
+                level, variant, values.shape[0], data.num_items))
+    return {"labels": labels, "valid": np.load(directory / "valid.npy"),
+            "leaf_to_level2": np.load(directory / "leaf_to_level2.npy"),
+            "names": common.read_json(directory / "names.json")}
+
+
+def controls_dir(dataset, model, seed, tag="main", variant=None):
+    """The K-means controls of a checkpoint live in its own run folder: log/<Model>/<dataset>/<tag>/seed<k>/controls/
+    (controls_<variant>/ for a taxonomy sensitivity variant, which has its own groups)."""
+    return run_dir(dataset, model, seed, tag) / ("controls" if variant is None else "controls_{}".format(variant))
 
 
 class Context:
-    """One checkpoint (dataset, model, seed) with everything needed to build the item vectors of any configuration."""
+    """One checkpoint (dataset, model, seed) with everything needed to build the item vectors of any configuration.
+    `variant` selects a taxonomy sensitivity variant; the checkpoint, the split and the item groups are the same."""
 
-    def __init__(self, dataset_name, model, seed, tag="main", allow_smoke=False, dataset=None):
-        self.dataset_name, self.model, self.seed, self.tag = dataset_name, model, int(seed), tag
+    def __init__(self, dataset_name, model, seed, tag="main", allow_smoke=False, dataset=None, variant=None):
+        self.dataset_name, self.model, self.seed, self.tag, self.variant = dataset_name, model, int(seed), tag, variant
         self.experiment = common.load_config("experiment")
+        self.controls = controls_config(self.experiment, variant)
         self.data = dataset or Dataset(dataset_name)
         self.manifest, self.users, self.items = load_run(dataset_name, model, seed, tag, allow_smoke)
         if self.items.shape[0] != self.data.num_items:
             raise RuntimeError("The checkpoint has a different number of items than the data")
-        self.taxonomy = self.data.taxonomy()
+        self.taxonomy = load_taxonomy(self.data, variant)
         self.degree = self.data.item_degree
         self.train_items = self.degree > 0
         low, high = self.experiment["evaluation"]["groups"]["long_tail_1_10"]
@@ -66,10 +130,10 @@ class Context:
         """K-means labels produced in the controls step (taxsem.experiments.build_controls), loaded from disk so that
         validation and test use the same labels."""
         cache = {}
-        directory = controls_dir(self.dataset_name, self.model, self.seed, self.tag)
-        for n_init, _ in control_lib.kmeans_settings(self.experiment["controls"]):
+        directory = controls_dir(self.dataset_name, self.model, self.seed, self.tag, self.variant)
+        for n_init, _ in control_lib.kmeans_settings(self.controls):
             for level in ("leaf", "level2"):
-                for seed in self.experiment["controls"]["kmeans_seeds"]:
+                for seed in self.controls["kmeans_seeds"]:
                     path = directory / kmeans_file(level, n_init, seed)
                     if not path.is_file():
                         raise FileNotFoundError("{} does not exist. Run: python -m taxsem.experiments.build_controls"
@@ -80,7 +144,7 @@ class Context:
     def sources(self):
         if self._sources is None:
             self._sources = control_lib.label_sources(self.taxonomy, self.items, self.degree,
-                                                      self.experiment["controls"], self.kmeans_cache())
+                                                      self.controls, self.kmeans_cache())
         return self._sources
 
     def source_digest(self, level, source):
@@ -115,11 +179,14 @@ class Context:
     def source_keys(self, levels=LEVELS, arm="additive"):
         """Sources used by one arm; the K-means sensitivity sources (n_init) are used only in the arms declared in the
         configuration."""
-        sensitivity_arms = self.experiment["controls"].get("kmeans_sensitivity_arms", [])
+        sensitivity_arms = self.controls.get("kmeans_sensitivity_arms", [])
         return [key for key in self.sources() if key[0] in levels
                 and (arm in sensitivity_arms or not control_lib.is_sensitivity_source(key[1]))]
 
 
-def result_path(dataset, name, smoke=False):
-    base = common.RESULT_DIR / ("smoke" if smoke else "") / dataset
-    return Path(base) / name
+def result_path(dataset, name, smoke=False, variant=None):
+    """results/<dataset>/<name>; a taxonomy sensitivity variant writes in results/<dataset>/sensitivity_<variant>/."""
+    base = Path(common.RESULT_DIR / ("smoke" if smoke else "") / dataset)
+    if variant is not None:
+        base = base / "sensitivity_{}".format(variant)
+    return base / name

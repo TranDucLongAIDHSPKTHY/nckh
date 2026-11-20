@@ -107,6 +107,56 @@
     ],
     "kmeans_n_init_note": "n_init = 3 for the main K-means (primary test family). n_init = 1 and 2 are a sensitivity analysis, additive arm only, all three levels; n_init is NOT chosen by ranking results. With the same random_state, inertia(3) <= inertia(2) <= inertia(1) (checked in the controls step)."
   },
+  "taxonomy_sensitivity": {
+    "purpose": "The three metadata releases (2014, 2018, 2023) use different category trees, which splits some level-2 groups in two (protocol section 3). This analysis repeats the comparison with a taxonomy built from fewer, more consistent releases, to see whether the conclusion depends on that mixture.",
+    "rule": "The same rule as the main taxonomy (first_informative, one label per item, merge_t10 on the train split), applied only to the releases listed for the dataset. The split, the base models and the item groups are shared with the main taxonomy; only the labels change.",
+    "confound": "Dropping a release also drops the items that only that release describes, so a variant differs from the main taxonomy in its labels AND in the items it labels. On Amazon-Book the 2018 and 2023 Books files do not list 17,930 Kindle e-books (ASIN B0...) that the 2014 file does; they are 24% of the labelled LT items and 79% of them are in Literature & Fiction. Every variant therefore has coverage placebos (see coverage_placebo).",
+    "variants": {
+      "amazon-book": {
+        "name": "releases_2018_2023",
+        "releases": ["2018", "2023"],
+        "policy": "first_informative",
+        "description": "2018 and 2023 trees only; items labelled only in 2014 lose their label.",
+        "coverage_placebo": {
+          "seeds": [0, 1, 2],
+          "matching": "The main taxonomy with the same number of labels removed at random, cell by cell (level-2 group of the main taxonomy x popularity stratum of the train degree: 0, 1-5, 6-10, >= 11) as the variant lost, then rebuilt with the same rule. It differs from the main taxonomy only in coverage; the variant differs from it only in which items lost their labels."
+        }
+      },
+      "video-games": {
+        "name": "release_2018",
+        "releases": ["2018"],
+        "policy": "first_informative",
+        "description": "2018 tree only (a single tree).",
+        "coverage_placebo": {
+          "seeds": [0, 1, 2],
+          "matching": "The main taxonomy with the same number of labels removed at random, cell by cell (level-2 group of the main taxonomy x popularity stratum of the train degree: 0, 1-5, 6-10, >= 11) as the variant lost, then rebuilt with the same rule. It differs from the main taxonomy only in coverage; the variant differs from it only in which items lost their labels."
+        }
+      },
+      "arts-crafts-and-sewing": {
+        "name": "release_2018",
+        "releases": ["2018"],
+        "policy": "first_informative",
+        "description": "2018 tree only (a single tree).",
+        "coverage_placebo": {
+          "seeds": [0, 1, 2],
+          "matching": "The main taxonomy with the same number of labels removed at random, cell by cell (level-2 group of the main taxonomy x popularity stratum of the train degree: 0, 1-5, 6-10, >= 11) as the variant lost, then rebuilt with the same rule. It differs from the main taxonomy only in coverage; the variant differs from it only in which items lost their labels."
+        }
+      }
+    },
+    "levels": ["leaf", "level2"],
+    "arms": ["additive"],
+    "controls": {
+      "kmeans_n_init_sensitivity": []
+    },
+    "selection": {
+      "sensitivity_thresholds": []
+    },
+    "contrasts": ["real-shuffle", "real-kmeans"],
+    "groups": ["long_tail_1_10", "near_cold_1_5", "overall"],
+    "reporting": "Descriptive, outside the Holm family, at the main selection threshold. For every model, level, contrast and group: the paired per-user difference under the main taxonomy, the variant and the placebos (mean of the placebos), each with a 95% bootstrap interval; the total change (variant - main); the coverage effect (placebo - main: fewer labels, nothing else); the effect beyond coverage (variant - placebo: which items lost their labels); and whether the sign is kept.",
+    "criterion": "The conclusion is robust to the taxonomy releases if, for the leaf level and the groups LT and NC, (real - shuffle) and (real - K-means) keep the sign they have under the main taxonomy. If a sign changes, the placebo decides the reading: when the placebo changes it too, the change is a coverage effect; when it does not, and the interval of (variant - placebo) excludes zero, it is due to the labels of the items the variant lost. The level-2 results are reported next to the leaf results, because that is the level the release mixture affects most.",
+    "test_opening": "The variant and its placebos are scored in the same single opening of the test split as the main taxonomy: the test step refuses to open the split if any of them has no selection."
+  },
   "selection": {
     "primary_threshold": 0.995,
     "sensitivity_thresholds": [
