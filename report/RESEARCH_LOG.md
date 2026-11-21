@@ -244,6 +244,9 @@ both freeze stages still pass).
   3ee171d7…; full 56 files, hash 69772e2c… replaced by 3a031c07…. The freeze was made after the first 10 epochs of one run
   (LightGCN, Amazon-Book, seed 42; started with the previous base hash, stopped at epoch 11 on purpose). That run was
   deleted after the freeze and started again from scratch, so that every run kept for the study is trained under the final
-  stage base; the log of that first start was kept as `log/run_all.discarded.log` and is not part of any result.
+  stage base. Its log was set aside as `log/run_all.discarded.log`, which was later found missing (nothing in the code
+  removes files); it is not part of any result. Check that nothing changed in training: the training loss of epoch 11
+  is identical in the discarded run and in the restarted run, 0.121628 = 0.120039 + 0.00158923, although the first was
+  trained with the previous files and stage base hash and the second with the new ones.
 - **Tests.** 42 pass (new: `tests/test_config_path.py`).
 - **README** rewritten as a scientific overview (questions, method, data, safeguards, statistics, reproduction, limitations).
