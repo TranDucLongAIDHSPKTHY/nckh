@@ -5,7 +5,11 @@ stage full was frozen again on 21/11/2026, still before any training run, to add
 the first 10 epochs of one run (LightGCN, Amazon-Book, seed 42) both stages were frozen again for a change of file layout
 that changes no value (the locations in `config_path/`, one configuration file per model); that run was deleted and started
 again from scratch after the freeze, so every run kept for the study was trained under the final stage base. Both changes
-are in section 13. The hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
+are in section 13. Stage base was frozen a third time on 23/11/2026, after one run had finished and another had trained 460
+epochs, to fix the code that restores an interrupted run (section 13). Every result that existed was then deleted and
+the whole workflow was started again from scratch (both stages frozen again; stage base unchanged by this last freeze), so
+every run kept for the study was trained from the first epoch under the final stage base. The hashes are in
+`protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
 The freeze commands:
 
 - Stage base (data and base models, required before training):
@@ -387,3 +391,4 @@ metadata (default `data/raw/<dataset>/` and `data/raw/<dataset>/metadata/`), of 
 |---|---|---|---|
 | 21/11/2026 | Taxonomy sensitivity analysis added to stage full (sections 3, 6, 8, 10, 11, 12; configuration, code, and the manifests of the variant and placebo taxonomies). Stage base unchanged | The question about the mixture of category trees (section 3) was left as a proposal. Its Amazon-Book variant turned out to remove 17,930 labelled items, 24% of the labelled LT items, so it could not be read as a different tree; coverage placebos were added to separate the two. Declared before any training run or result | Project supervisor (21/11/2026) |
 | 21/11/2026 | Locations of every file moved to `config_path/config_path.py` (raw datasets and metadata, log, results; environment variables to relocate them) and removed from `configs/datasets.json`; `configs/models.json` split into one file per model, `configs/LightGCN.txt`, `configs/SimGCL.txt`, plus `configs/_common.txt`; `scripts/run_all.sh` no longer writes `log/` and `results/` in the script. Stages base and full re-frozen. No value changes: the parameters of both models, the raw and metadata files and every built file are identical (checked), and a test pins the effective parameters | The configuration had one fixed layout; the locations are needed in one place so that the data, logs and results can live elsewhere without editing code. Made after the first 10 epochs of one run (LightGCN, Amazon-Book, seed 42), which was stopped, deleted and started again from scratch after the freeze | Project supervisor (21/11/2026) |
+| 23/11/2026 | `taxsem/models/train.py`: the two generator states read from `last_model.pt` are moved to the CPU before they are restored (two lines, restore branch only; a test of the resume path added). Stages base and full re-frozen. No parameter, model, data or rule changed | The restart of an interrupted run failed with `TypeError: RNG state must be a torch.ByteTensor`, before any epoch: the checkpoint is loaded onto the GPU and the generator setters need CPU tensors. No result was affected. Every result that existed (one finished run and one run at epoch 495, both started before this change) was deleted and the whole workflow was started again from scratch, so that every run has one base hash and none is resumed | Project supervisor (23/11/2026) |

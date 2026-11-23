@@ -250,3 +250,36 @@ both freeze stages still pass).
   trained with the previous files and stage base hash and the second with the new ones.
 - **Tests.** 42 pass (new: `tests/test_config_path.py`).
 - **README** rewritten as a scientific overview (questions, method, data, safeguards, statistics, reproduction, limitations).
+
+## 23/11/2026 – Resume bug in the training code; first run repeated
+
+- **What happened.** The full run was paused on purpose at epoch 460 of the second run (LightGCN, Amazon-Book, seed 0) to free
+  the GPU, and started again two days later. The restart failed at once, before any epoch: `torch.load(..., map_location=device)`
+  in `taxsem/models/train.py` moves every tensor of `last_model.pt` to the GPU, including the saved generator states, and
+  `torch.set_rng_state` / `torch.cuda.set_rng_state` accept only CPU byte tensors (`TypeError: RNG state must be a
+  torch.ByteTensor`). Nothing was lost: `last_model.pt` (epoch 460) was untouched, and no run was affected, because only the
+  branch that restores a checkpoint was wrong. An uninterrupted run never executes it; the log of the first run (seed 42)
+  has no "Resuming Training" line.
+- **Why it was not seen before.** Resuming was documented and was believed to work, but no test covered it: the end-to-end test
+  never interrupts a run, and the check that two runs give the same epoch-11 loss (21/11/2026) compares two fresh runs, not a
+  resumed one. The statement that resuming restores the generators was therefore untested.
+- **Change.** `.cpu()` on the two generator states in the restore branch of `taxsem/models/train.py` (two lines; the training
+  loop, the data, the models and every parameter are unchanged). New test
+  `test_resumed_run_continues_exactly_as_if_it_had_not_stopped` (LightGCN and SimGCL, on the CPU and on the GPU): it stops a run
+  after epoch 3, resumes it and compares the per-epoch losses and the final vectors with a run that never stopped. Before the
+  change the two GPU cases failed with the error above and the two CPU cases passed; after it all four pass (46 tests pass).
+  The test is in `tests/`, which is not part of any freeze.
+- **Why it concerns the freeze.** `taxsem/models/train.py` is in stage base, so both stages were frozen again (base hash
+  3ee171d7… replaced; the new hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`).
+- **Decision on the runs that existed.** Two runs had started before the change: LightGCN, Amazon-Book, seed 42 (finished
+  under the previous base hash: 970 epochs, best epoch 870, validation Recall@20 0.09534251393556457, `vectors.npz` sha256
+  72b1b4f765a58122469ad1f7a49bee65a30e302293ab6d5026bcbd1f27ce7bc0) and seed 0 (460 epochs under the previous base hash, then
+  continued from its checkpoint to epoch 495 under the new one). The supervisor decided on 23/11/2026 to delete every result
+  (the whole `log/` folder) and to start the whole workflow again from scratch, so that every run is trained from its first
+  epoch under one base hash and none is resumed. Both stages were frozen again for this restart; stage base is unchanged by
+  that last freeze (hash 81de9c7f…, the one of the fix), stage full carries the corrected protocol text.
+- **Kept for a later check.** The values of the deleted seed 42 are written above. The repeated run of seed 42 should give the
+  same best epoch and validation value; it gives the same `vectors.npz` hash only if the GPU computation is deterministic.
+  The outcome of that comparison will be recorded here.
+- **Effect on the schedule.** The whole workflow starts again on the evening of 23/11/2026.
+- **Not changed.** Configuration, parameters, models, data, prior, controls, selection, statistics and protocol rules.

@@ -1,8 +1,8 @@
 {
   "stage": "full",
-  "frozen_at": "2026-11-21T03:05:54",
-  "hash": "3a031c074e5cb6d8b246019a2e0a378077a664866e156ed630738bcbe1f5ec1b",
-  "note": "Same change as stage base (config_path, one configuration file per model); protocol STATUS, sections 5, 12 and 13 updated.",
+  "frozen_at": "2026-11-23T22:43:05",
+  "hash": "c3c23786e418b6722a4d6ce9d5ad42a2fca0a6d5c3343103e6cd9fdd83ea907c",
+  "note": "Clean restart of the whole workflow on 23/11/2026: protocol status and section 13 corrected (every result deleted, every run trained again from scratch); approved by the project supervisor",
   "files": {
     "config_path/config_path.py": "af97f2bf460d2f4149bf33d0a58bae1c30c157805c8c1295b7f9b5c5f5b76bfe",
     "configs/_common.txt": "981d686e9378cecee2eb9b4dff813d93cd82a596560bc32814cbfc2f9b90df00",
@@ -30,7 +30,7 @@
     "data/processed/video-games/taxonomy_release_2018_placebo_s2/taxonomy_manifest.json": "e81d63cc531a00657c5815d3b6386b76f6c6a884984877b0c3bb6cea6b014191",
     "data/processed/video-games-10core/split_manifest.json": "d7bc6d4562d3668818a7e62ae70229d3d606594aebe9f8b143a654462d8c465c",
     "data/processed/video-games-10core/taxonomy/taxonomy_manifest.json": "6c68f269a494662b2ff443a733d5bc00d0608eee117e59d02e5b67c90b44d195",
-    "protocol/PROTOCOL.md": "452066a2c32932032b542040c5fab5f2c25fbaaf75a019e217311ce8b4e9bf0a",
+    "protocol/PROTOCOL.md": "c8599247cf5e3803ba7ed0f0646ee11c932db96603f6609ec0ff0aefe6dd67b6",
     "taxsem/common.py": "0e23cc83f1ee0b8f42fc753007b4430a62996e113f2010abea319b20a30dca72",
     "taxsem/data/dataset.py": "f09491a12595c17ca3efad8fd13fb7562adcddab9f67a18b778314bbbe767a32",
     "taxsem/data/export.py": "59667d50cc676b38d150d511e4bf2f8d4d8f9a8eaa35c9f255a1c8e2d5cc0145",
@@ -51,7 +51,7 @@
     "taxsem/models/lightgcn.py": "fdbe19d2019fd1252c35e0e22370d1b244eccf2326644dfeb8bd97e7223c28fc",
     "taxsem/models/losses.py": "e558965d7de51db13847ab59f64f5d34d91d8caf6629fd3e3d1e85a7cfbcf12d",
     "taxsem/models/simgcl.py": "6e8053a97cfc25d3b7eb16538c30c819f4df485b39d59b61994d735da6dc04e3",
-    "taxsem/models/train.py": "a117da02ccd6bd536b7602e1e04c9706def59e6b3f7437cd3ac456a338c5f181",
+    "taxsem/models/train.py": "925fc33261d97835073559d5035d96fcdaf9fd1c6b842453fa1a5891da9713b1",
     "taxsem/models/tune.py": "79591f01d9dab4f69f91573c888aaf63c8b97582248f04ada68b19629cf2b22a",
     "taxsem/prior/controls.py": "2b2418c10a7b0740ab3eb8f53ed007423e66321192f28e88c24af96b3adcc716",
     "taxsem/prior/prototypes.py": "e11d3d2d5e7133fe180c6a5f33b435498c76d1d8e0df05d9fba1e535e1cecbce",
@@ -76,6 +76,16 @@
       "frozen_at": "2026-11-21T02:23:59",
       "hash": "69772e2ceb9f236ae568d44c5caecd7b46f6575a808202e0f8392c6b1f9387bb",
       "note": "Taxonomy sensitivity analysis added: variants (releases 2018 / 2018+2023) and 3 coverage placebos per dataset, scored in the single test opening (protocol section 13). Stage base unchanged. Before any training run."
+    },
+    {
+      "frozen_at": "2026-11-21T03:05:54",
+      "hash": "3a031c074e5cb6d8b246019a2e0a378077a664866e156ed630738bcbe1f5ec1b",
+      "note": "Same change as stage base (config_path, one configuration file per model); protocol STATUS, sections 5, 12 and 13 updated."
+    },
+    {
+      "frozen_at": "2026-11-23T22:08:28",
+      "hash": "01ce96da18ee9bce0e28be8d4195537a676c570f9b7bff6a7f205c101934b981",
+      "note": "Same change as stage base (resume fix in taxsem/models/train.py) and the protocol text of 23/11/2026 (status, section 13); approved by the project supervisor on 23/11/2026"
     }
   ]
 }

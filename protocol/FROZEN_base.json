@@ -1,8 +1,8 @@
 {
   "stage": "base",
-  "frozen_at": "2026-11-21T03:05:52",
-  "hash": "3ee171d7259b6496acdca29e7bdc1c7d3d84111e1fc85000030bde5f62d7fa84",
-  "note": "Locations moved to config_path/config_path.py (raw datasets and metadata, log, results; environment variables to relocate them); configs/models.json split into configs/LightGCN.txt, configs/SimGCL.txt and configs/_common.txt. No parameter or file value changed (checked, and pinned by a test). Made after the first 10 epochs of one run (LightGCN, amazon-book, seed 42), which is deleted and restarted from scratch after this freeze.",
+  "frozen_at": "2026-11-23T22:43:03",
+  "hash": "81de9c7fabea73000fb91a1844eeaf908c818b0b62e97d0deb3638bc6b62e441",
+  "note": "Clean restart of the whole workflow on 23/11/2026: every earlier result deleted, no file of stage base changed since the resume fix (hash of the fix); approved by the project supervisor; see report/RESEARCH_LOG.md and protocol/PROTOCOL.md section 13",
   "files": {
     "config_path/config_path.py": "af97f2bf460d2f4149bf33d0a58bae1c30c157805c8c1295b7f9b5c5f5b76bfe",
     "configs/_common.txt": "981d686e9378cecee2eb9b4dff813d93cd82a596560bc32814cbfc2f9b90df00",
@@ -30,7 +30,7 @@
     "taxsem/models/lightgcn.py": "fdbe19d2019fd1252c35e0e22370d1b244eccf2326644dfeb8bd97e7223c28fc",
     "taxsem/models/losses.py": "e558965d7de51db13847ab59f64f5d34d91d8caf6629fd3e3d1e85a7cfbcf12d",
     "taxsem/models/simgcl.py": "6e8053a97cfc25d3b7eb16538c30c819f4df485b39d59b61994d735da6dc04e3",
-    "taxsem/models/train.py": "a117da02ccd6bd536b7602e1e04c9706def59e6b3f7437cd3ac456a338c5f181",
+    "taxsem/models/train.py": "925fc33261d97835073559d5035d96fcdaf9fd1c6b842453fa1a5891da9713b1",
     "taxsem/models/tune.py": "79591f01d9dab4f69f91573c888aaf63c8b97582248f04ada68b19629cf2b22a",
     "taxsem/protocol/testlock.py": "7e67a069b18cda4935b08584f6de6c2e9db41a2ad8a776913d132cce4e9ea5d5",
     "taxsem/runtime.py": "1232fed6740e1c5de7feeffd0ed1ee42fa292953791c6133a970e84f2e4afd47"
@@ -45,6 +45,16 @@
       "frozen_at": "2026-11-21T01:44:30",
       "hash": "c58fff1ab50b8133ba8ae1bfc902353e037bae3846acee8f10879f20e3dd823a",
       "note": "Re-frozen before any run: the first freeze hashed CRLF working copies (Windows text writes); files normalised to LF, identical to commit e263a4a"
+    },
+    {
+      "frozen_at": "2026-11-21T03:05:52",
+      "hash": "3ee171d7259b6496acdca29e7bdc1c7d3d84111e1fc85000030bde5f62d7fa84",
+      "note": "Locations moved to config_path/config_path.py (raw datasets and metadata, log, results; environment variables to relocate them); configs/models.json split into configs/LightGCN.txt, configs/SimGCL.txt and configs/_common.txt. No parameter or file value changed (checked, and pinned by a test). Made after the first 10 epochs of one run (LightGCN, amazon-book, seed 42), which is deleted and restarted from scratch after this freeze."
+    },
+    {
+      "frozen_at": "2026-11-23T22:08:26",
+      "hash": "81de9c7fabea73000fb91a1844eeaf908c818b0b62e97d0deb3638bc6b62e441",
+      "note": "Resume fix: the two generator states read from last_model.pt are moved to the CPU before they are restored (restore branch of taxsem/models/train.py only); approved by the project supervisor on 23/11/2026; the first run (LightGCN, Amazon-Book, seed 42) is trained again; see report/RESEARCH_LOG.md and protocol/PROTOCOL.md section 13"
     }
   ]
 }

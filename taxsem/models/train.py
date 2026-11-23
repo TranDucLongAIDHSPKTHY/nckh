@@ -189,9 +189,9 @@ def _train(dataset_name, model_name, seed, tag, params, selection, smoke, device
         model.load_state_dict(saved["model_state_dict"])
         optimizer.load_state_dict(saved["optimizer_state_dict"])
         sampler.restore(saved["sampler_state"])
-        torch.set_rng_state(saved["torch_rng"])
-        if saved.get("cuda_rng") is not None and device.type == "cuda":
-            torch.cuda.set_rng_state(saved["cuda_rng"])
+        torch.set_rng_state(saved["torch_rng"].cpu())      # map_location moved the generator states to the device;
+        if saved.get("cuda_rng") is not None and device.type == "cuda":      # both setters need CPU byte tensors
+            torch.cuda.set_rng_state(saved["cuda_rng"].cpu())
         state = saved["state"]
         logger.info("Resuming Training: from epoch=%d last_model=%s", state["epoch"], last_path)
     if device.type == "cuda":

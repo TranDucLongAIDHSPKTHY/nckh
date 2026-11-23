@@ -513,6 +513,34 @@ def test_sensitivity_taxonomy_build(tmp_path, monkeypatch):
         context.load_taxonomy(data, "r2018")
 
 
+@pytest.mark.parametrize("device", ["cpu", "auto"])
+@pytest.mark.parametrize("model", ["LightGCN", "SimGCL"])
+def test_resumed_run_continues_exactly_as_if_it_had_not_stopped(tmp_path, monkeypatch, caplog, model, device):
+    """A run that was stopped and is started again must give the same result as one that was never stopped: the model, the
+    optimiser, the negative sampler and the random generators (CPU and GPU) are restored from last_model.pt. SimGCL draws its
+    noise from the generator of the device, so it checks that part too. "auto" is the GPU when there is one."""
+    workspace(tmp_path, monkeypatch)
+    freeze.do_freeze("base", "resume test")
+    name, no_early_stop = DATASETS[0], "patience=100"
+    straight = train.train(name, model, 42, "straight", ["max_epochs=6", no_early_stop], None, device)
+
+    train.train(name, model, 42, "stopped", ["max_epochs=3", no_early_stop], None, device)
+    run = train.run_directory(name, model, "stopped", 42)
+    (run / "run_manifest.json").unlink()                      # the process was killed after epoch 3, before it finished
+    with caplog.at_level("INFO", logger="taxsem"):
+        resumed = train.train(name, model, 42, "stopped", ["max_epochs=6", no_early_stop], None, device)
+    assert "Resuming Training: from epoch=3" in caplog.text
+
+    def history(tag):
+        return common.read_json(train.run_directory(name, model, tag, 42) / "validation_metrics.json")
+    assert [e["epoch"] for e in history("stopped")] == [e["epoch"] for e in history("straight")] == [1, 2, 3, 4, 5, 6]
+    np.testing.assert_allclose([e["loss"] for e in history("stopped")], [e["loss"] for e in history("straight")], rtol=1e-5)
+    assert resumed["completed_epochs"] == straight["completed_epochs"] == 6
+    a, b = (np.load(train.run_directory(name, model, tag, 42) / "vectors.npz") for tag in ("straight", "stopped"))
+    for key in ("users", "items"):
+        np.testing.assert_allclose(a[key], b[key], rtol=1e-4, atol=1e-6)
+
+
 def test_device_choice(monkeypatch):
     assert runtime.resolve_device("cpu") == torch.device("cpu")
     assert runtime.resolve_device(None) == runtime.resolve_device("auto")
