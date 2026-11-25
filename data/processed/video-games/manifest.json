@@ -3,16 +3,16 @@
   "split": {
     "users": 50626,
     "items": 16882,
-    "train": 324979,
-    "validation": 43730,
-    "test": 85172,
-    "items_without_train": 7,
-    "users_without_validation": 15963
+    "train": 319634,
+    "validation": 56560,
+    "test": 77687,
+    "items_without_train": 2,
+    "users_without_validation": 0
   },
   "split_sha256": {
-    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
-    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
-    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
+    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
+    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
   },
   "metadata_coverage_percent": 100.0,
   "taxonomy_levels": {
@@ -22,17 +22,17 @@
   },
   "taxonomy_coverage_percent": 99.5676,
   "taxonomy_status_counts": {
-    "retained": 15293,
-    "promoted": 1516,
+    "retained": 15294,
+    "promoted": 1515,
     "invalid_root_only": 62,
     "invalid_no_supported_ancestor": 11,
     "metadata_missing": 0,
     "invalid_foreign_root": 0
   },
   "catalog_items_by_group": {
-    "near_cold_1_5": 4872,
-    "long_tail_1_10": 9512,
-    "warm_gt10": 7363,
-    "cold_0": 7
+    "near_cold_1_5": 4989,
+    "long_tail_1_10": 9594,
+    "warm_gt10": 7286,
+    "cold_0": 2
   }
 }

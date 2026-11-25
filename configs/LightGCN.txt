@@ -1,16 +1,7 @@
 # LightGCN (He et al., 2020), copied from ID-GRec (taxsem/models/lightgcn.py) with the authors' permission.
 # One `key = value` per line, as in ID-GRec's configure/*.txt; a value is a number, a quoted string, a list or a one-line
-# JSON object. The defaults are those of ID-GRec's configure/LightGCN.txt. The checkpoint is selected by overall Recall@20
-# on validation (configs/_common.txt); the test split is NOT evaluated during training (it is opened only in the test step).
-embedding_size = 64
-layers = 3
-learning_rate = 0.001
-reg_lambda = 0.0001
-batch_size = 1024
-max_epochs = 1000
-eval_interval = 10
-patience = 10
+# JSON object. LightGCN has no key of its own: every training key (embedding size, layers, learning rate, L2, batch size,
+# epoch cap, validation interval, patience) is inherited from configs/_common.txt. The checkpoint is selected by overall
+# Recall@20 on validation (configs/_common.txt); the test split is NOT evaluated during training (it is opened only in
+# the test step).
 final_vector = "mean of layers 0..L (He et al., 2020; as in ID-GRec)"
-# Per-dataset overrides. On Amazon-Book the batch size is 2048, as in the original paper (He et al., 2020: "on
-# Amazon-Book, we increase the mini-batch size to 2048 for speed").
-dataset_overrides = {"amazon-book": {"batch_size": 2048}}

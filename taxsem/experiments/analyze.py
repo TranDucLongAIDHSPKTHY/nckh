@@ -3,14 +3,16 @@
     python -m taxsem.experiments.analyze
 
 - Primary test family (configs/experiment.json → statistics.primary_family): {real − shuffle, real − K-means} × {LT, NC},
-  Recall@20, additive arm, leaf level, LightGCN, Amazon-Book, main selection threshold. Value of each user = mean over
-  the seeds; control = mean over the replicates (5 shuffles / 3 K-means) and the seeds. Paired per-user sign-flip test,
-  Holm over the 4 comparisons, 95% bootstrap interval; practical threshold 2% relative.
+  Recall@20 ranked within the group (long_tail_1_10_within, near_cold_1_5_within), additive arm, leaf level, LightGCN,
+  Amazon-Book, main selection threshold. Value of each user = mean over the seeds; control = mean over the replicates
+  (5 shuffles / 3 K-means) and the seeds. Paired per-user sign-flip test, Holm over the 4 comparisons, 95% bootstrap
+  interval; practical threshold 2% relative.
 - Replication on the other datasets (statistics.replication): the same comparisons, outside the Holm family.
 - "Replicated" criteria, declared in advance (results/statistics_replication.csv): on each replication dataset,
   (real − shuffle) and (real − K-means) have the same sign as on the primary dataset, for every group of the family;
-  and D11 >= taxonomy (family arm and level, real labels) on LT Recall@20.
-- Secondary analyses (statistics_secondary.csv), every model, main threshold, LT / NC / overall, paired per-user
+  and D11 >= taxonomy (family arm and level, real labels) on the primary endpoint (evaluation.primary).
+- Secondary analyses (statistics_secondary.csv), every model, main threshold, the groups of
+  statistics.secondary_groups (within-group and whole-catalogue LT and NC, warm, overall), paired per-user
   difference with a 95% bootstrap interval and no p-value (descriptive): conclusion (a) real − shuffle and real − root,
   (b) real − K-means, in the additive and direction arms, for the leaf, level 2 and leaf + parent levels (RQ2);
   (c) direction_d11 − D11; and the 2×2 design (direction − base, D11 − base, direction_d11 − direction).
@@ -20,7 +22,7 @@
   difference under the main taxonomy and under the variant (mean over the seeds, 95% bootstrap interval), their change
   (variant − main, paired per user, with its interval) and whether the sign is kept. Descriptive, no p-value, outside the
   Holm family. `robust` is 1 for a model if the sign is kept in every row of the declared criterion (leaf level, groups
-  LT and NC).
+  of the primary family).
 Output: results/<dataset>/statistics_contrasts.csv, statistics_secondary.csv, statistics_descriptive.csv,
 statistics_sensitivity.csv, statistics.log; results/<dataset>/sensitivity_<variant>/statistics_descriptive.csv;
 results/statistics_replication.csv.
@@ -51,12 +53,14 @@ def source_kind(source):
     return source.split("_s")[0] if source not in ("-", "real") else source
 
 
-def per_user_values(dataset, model, seeds, keys_by_seed, group, metric, variant=None):
+def per_user_values(dataset, model, seeds, keys_by_seed, group, metric, variant=None, folder=None):
     """Per-user metric averaged over the seeds; keys_by_seed: {seed: [config_id, ...]} (averaged over the list).
-    variant: a taxonomy sensitivity variant (its own per-user files), None for the main taxonomy."""
+    variant: a taxonomy sensitivity variant (its own per-user files), None for the main taxonomy.
+    folder: another folder of per-user files (the companion confirmation), instead of results/<dataset>/test_per_user."""
     users_ref, stacked = None, []
     for seed in seeds:
-        store = np.load(result_path(dataset, "test_per_user", variant=variant) / "{}_seed{}.npz".format(model, seed))
+        directory = folder if folder is not None else result_path(dataset, "test_per_user", variant=variant)
+        store = np.load(directory / "{}_seed{}.npz".format(model, seed))
         users = store["users::{}".format(group)]
         if users_ref is None:
             users_ref = users
@@ -77,7 +81,6 @@ def selected_keys(selection, model, arm, level, kind, threshold):
 
 
 BASE_KEY = config_id("base", "-", "-", "0", "0")
-SECONDARY_GROUPS = ("long_tail_1_10", "near_cold_1_5", "overall")
 SECONDARY_LEVELS = ("leaf", "level2", "leaf_parent")
 
 
@@ -120,7 +123,7 @@ def secondary(dataset, models, stats_cfg, seeds, threshold):
         for analysis, contrast, cell_a, cell_b in secondary_cells():
             keys_a = cell_keys(selection, model, seeds, cell_a, threshold)
             keys_b = cell_keys(selection, model, seeds, cell_b, threshold)
-            for group in SECONDARY_GROUPS:
+            for group in stats_cfg["secondary_groups"]:
                 users_a, values_a = per_user_values(dataset, model, seeds, keys_a, group, metric)
                 users_b, values_b = per_user_values(dataset, model, seeds, keys_b, group, metric)
                 if not np.array_equal(users_a, users_b):
@@ -153,6 +156,7 @@ def sensitivity(dataset, experiment, seeds, threshold):
     its coverage placebos (mean of the placebos). The total change (variant - main) is split into the effect of coverage
     (placebo - main) and the effect beyond it (variant - placebo: which items lost their labels)."""
     cfg, stats_cfg, metric = experiment["taxonomy_sensitivity"], experiment["statistics"], "recall@20"
+    criterion_groups = set(stats_cfg["primary_family"]["groups"])
     spec = sensitivity_spec(experiment, dataset)
     variant, placebos = spec["name"], sensitivity_views(experiment, dataset)[1:]
     views = [None, variant] + placebos
@@ -217,7 +221,7 @@ def sensitivity(dataset, experiment, seeds, threshold):
                                     "variant_groups": manifest[variant]["levels"][level],
                                     "main_coverage_percent": manifest[None]["coverage_percent"],
                                     "variant_coverage_percent": manifest[variant]["coverage_percent"],
-                                    "in_criterion": int(level == "leaf" and group in ("long_tail_1_10", "near_cold_1_5")),
+                                    "in_criterion": int(level == "leaf" and group in criterion_groups),
                                     "threshold": threshold})
                         rows.append(row)
     for model in experiment["models"]:
@@ -228,10 +232,11 @@ def sensitivity(dataset, experiment, seeds, threshold):
     return rows
 
 
-def d11_versus_taxonomy(dataset, family, seeds, threshold):
-    """Mean LT Recall@20 of D11 alone and of the taxonomy (family arm and level, real labels)."""
+def d11_versus_taxonomy(dataset, family, seeds, threshold, group):
+    """Mean Recall@20 of D11 alone and of the taxonomy (family arm and level, real labels) on `group` (the primary
+    endpoint)."""
     selection = read_csv(result_path(dataset, "selection.csv"))
-    group, model = "long_tail_1_10", family["model"]
+    model = family["model"]
     _, d11 = per_user_values(dataset, model, seeds, cell_keys(selection, model, seeds, ("d11", "-", "-"), threshold),
                              group, "recall@20")
     real_cell = (family["arm"], family["source"], "real")
@@ -240,7 +245,7 @@ def d11_versus_taxonomy(dataset, family, seeds, threshold):
     return float(d11.mean()), float(real.mean())
 
 
-def replication(primary_dataset, primary_rows, dataset, rows, family, seeds, threshold):
+def replication(primary_dataset, primary_rows, dataset, rows, family, seeds, threshold, endpoint):
     """The criteria declared in advance; the dataset counts as replicated only if every criterion holds."""
     reference = {(r["contrast"], r["group"]): r["difference"] for r in primary_rows}
     out = []
@@ -249,9 +254,9 @@ def replication(primary_dataset, primary_rows, dataset, rows, family, seeds, thr
         out.append({"dataset": dataset, "reference_dataset": primary_dataset, "criterion": "same sign",
                     "contrast": row["contrast"], "group": row["group"], "reference_value": expected,
                     "value": row["difference"], "met": int(np.sign(expected) == np.sign(row["difference"]))})
-    d11, real = d11_versus_taxonomy(dataset, family, seeds, threshold)
+    d11, real = d11_versus_taxonomy(dataset, family, seeds, threshold, endpoint)
     out.append({"dataset": dataset, "reference_dataset": primary_dataset, "criterion": "D11 >= taxonomy on LT",
-                "contrast": "d11 vs {}/{}/real".format(family["arm"], family["source"]), "group": "long_tail_1_10",
+                "contrast": "d11 vs {}/{}/real".format(family["arm"], family["source"]), "group": endpoint,
                 "reference_value": real, "value": d11, "met": int(d11 >= real)})
     replicated = int(all(r["met"] for r in out))
     for r in out:
@@ -259,7 +264,8 @@ def replication(primary_dataset, primary_rows, dataset, rows, family, seeds, thr
     return out
 
 
-def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust):
+def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust, folder=None):
+    """The primary family on `dataset`; folder: per-user files of the companion confirmation instead of the test."""
     selection = read_csv(result_path(dataset, "selection.csv"))
     metric = "recall@20"
     rows = []
@@ -268,8 +274,8 @@ def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust):
         for group in family["groups"]:
             real = selected_keys(selection, family["model"], family["arm"], family["source"], "real", threshold)
             control = selected_keys(selection, family["model"], family["arm"], family["source"], control_kind, threshold)
-            _, real_values = per_user_values(dataset, family["model"], seeds, real, group, metric)
-            _, control_values = per_user_values(dataset, family["model"], seeds, control, group, metric)
+            _, real_values = per_user_values(dataset, family["model"], seeds, real, group, metric, folder=folder)
+            _, control_values = per_user_values(dataset, family["model"], seeds, control, group, metric, folder=folder)
             diff = real_values - control_values
             low, high = paired.bootstrap_ci(diff, stats_cfg["bootstrap"], stats_cfg["confidence"], stats_cfg["random_seed"])
             rows.append({"dataset": dataset, "model": family["model"], "arm": family["arm"], "level": family["source"],
@@ -286,6 +292,12 @@ def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust):
     return rows
 
 
+def metric_columns(test_rows):
+    """Recall@20 and NDCG@20 of every group scored (whole catalogue and within-group), in a fixed order."""
+    names = [k for k in test_rows[0] if k.startswith(("R20_", "N20_"))]
+    return sorted(names, key=lambda k: (k[0] != "R", k))
+
+
 def descriptive(dataset, selection, test_rows):
     by_config = {(r["model"], int(r["seed"]), r["config"]): r for r in test_rows}
     cells = collections.defaultdict(list)
@@ -300,8 +312,7 @@ def descriptive(dataset, selection, test_rows):
     for (model, arm, level, kind, threshold), group in sorted(cells.items()):
         row = {"dataset": dataset, "model": model, "arm": arm, "level": level, "source": kind, "threshold": threshold,
                "n": len(group)}
-        for column in ("R20_overall", "R20_long_tail_1_10", "R20_near_cold_1_5", "R20_warm_gt10", "N20_overall",
-                       "N20_long_tail_1_10"):
+        for column in metric_columns(test_rows):
             row[column] = float(np.mean([float(g[column]) for g in group]))
         out.append(row)
     return out
@@ -379,7 +390,8 @@ def main(argv=None):
     for dataset, rows in contrast_rows.items():
         if dataset != primary_dataset:
             replication_rows += replication(primary_dataset, contrast_rows[primary_dataset], dataset, rows,
-                                            dict(family, dataset=dataset), seeds, threshold)
+                                            dict(family, dataset=dataset), seeds, threshold,
+                                            experiment["evaluation"]["primary"]["group"])
     write(common.RESULT_DIR / "statistics_replication.csv", replication_rows)
     for dataset in sorted({r["dataset"] for r in replication_rows}):
         rows = [r for r in replication_rows if r["dataset"] == dataset]

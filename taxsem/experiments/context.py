@@ -9,8 +9,8 @@ import numpy as np
 
 from taxsem import common
 from taxsem.data.dataset import Dataset
-from taxsem.prior import controls as control_lib
-from taxsem.prior import prototypes, transforms
+from taxsem.taxprior import controls as control_lib
+from taxsem.taxprior import prototypes, transforms
 
 ARMS = ("base", "additive", "d11", "direction", "direction_d11")
 LEVELS = ("leaf", "level2", "leaf_parent", "root")

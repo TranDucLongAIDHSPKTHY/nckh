@@ -45,16 +45,16 @@
     "promotion": "a leaf with fewer than 10 items with train interactions is merged into its nearest non-root ancestor with >= 10 train items"
   },
   "sources_sha256": {
-    "item_paths.json": "f027cbc1e5925c72ae0451188cda3ceee7340cf6f847f293279837510e0d4403",
-    "item_train_degree.npy": "bec88da8d6a806c24f9682b4cd7ab6565044c5b1d2bcfbdbd97d2e644ba20fc7"
+    "item_paths.json": "ff38b33139ca39628b66a72614109f35d8da565f3682a90ea766f1ab0d89477d",
+    "item_train_degree.npy": "fad25fb14c7c7d5775246a3b74ed70a55ddd77d9e325f12342db4c3d1d11a9db"
   },
   "files_sha256": {
-    "item_leaf.npy": "c6e81d5973227218138dad8b7f5d3a3fe195003ca9e4543fb25096a06eb62e2d",
-    "item_level2.npy": "c672be35a403ad7806737311425ca3fcace4fa344c91a62ee1f8dc190c5aca56",
-    "item_root.npy": "d8993354e9667fd8aec08b7838d4838d9dc25f41e1cd262dc6e57cce7535c075",
+    "item_leaf.npy": "e8684373a7b953d4331acd1b33ff61ff9faaa050deec087936e2a9108283d3a0",
+    "item_level2.npy": "93a1598a5f0b9a3ec91ac00f19137da3f405b22f9bc919d5fa52638cd568b7e1",
+    "item_root.npy": "c3104d43ecf4519f077ccd11e5ef6077ce4d48a8f298ab1f2abc480a194e6158",
     "leaf_to_level2.npy": "5c60d3b6443ba539a20ccc08c73204e1f1f4d4a4f7437532073de7d6c682d41f",
-    "status.npy": "74632bb5039bc274e9879386ad37a778f7e1d41b2860dd95f245eb34bbaa572a",
-    "valid.npy": "58b9a6ebff3a29af93f9201bc547eab865d9cd38b673d815d5ba19b41d4394bd",
+    "status.npy": "8967b379196b6ff2971cf4489ba4596152c56803422869778675fa7721cc28b5",
+    "valid.npy": "61fa87a3fe373a87cd0838ce2a92182f839cbd4c54e8c09c5081d98346da24ab",
     "names.json": "19554120d6410304265a88456b7e6c86ef24572fd5470f40b0bdc74b0d0ee003"
   }
 }

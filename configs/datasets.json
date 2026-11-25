@@ -1,15 +1,18 @@
 {
   "_comment": "Datasets. The locations of the raw files and of the category metadata are in config_path/config_path.py (RAW_SOURCES), not here.",
   "split": {
-    "algorithm": "per-user-shuffle-70-10-20",
+    "algorithm": "per-user-numpy-70-10-20",
     "ratios": {
       "train": 0.7,
       "validation": 0.1,
       "test": 0.2
     },
-    "seed": 42,
+    "seed": 2026,
     "minimum_degree": 5,
-    "rounding": "train = round(0.7 n), validation = round(0.1 n), test = the remainder",
+    "minimum_user_interactions": 3,
+    "rounding": "test = max(1, floor(0.2 n)), validation = max(1, floor(0.1 n)), train = the rest; numpy.random.default_rng([seed, user]) permutes the user's items (ascending ids): the first test-size positions are test, the next validation-size are validation",
+    "id_order": "users with fewer than 3 interactions are dropped, then users and items are numbered in ascending order of their original ids (string sort)",
+    "companion_note": "This is the split of the companion study (same algorithm, seed and id order), reproduced from the same raw files, so that the two studies share train, validation and held-out rows on Amazon-Book. Video Games and Arts-Crafts-Sewing are not used by the companion study; they are split with the same algorithm.",
     "core_note": "Iterative k-core per dataset (key minimum_degree of each dataset): Amazon-Book 10 (the public release is already 10-core, so the filter drops nothing); Video Games and Arts-Crafts-Sewing 5 (2018 5-core files, re-filtered iteratively). The 10-core Video Games copy (video-games-10core) is kept for explanation only and is not used in experiments."
   },
   "taxonomy": {
@@ -25,9 +28,17 @@
   "datasets": {
     "amazon-book": {
       "source": "lightgcn_public",
-      "description": "Public Amazon-Book release of LightGCN (He et al., 2020): train + test merged, then re-split 70/10/20",
+      "description": "Public Amazon-Book release of LightGCN (He et al., 2020): train + test merged, then re-split 70/10/20 as in the companion study; the held-out 20% is not used here (see companion)",
       "root_category": "Books",
       "minimum_degree": 10,
+      "evaluation_split": "companion_validation_halves",
+      "companion": {
+        "interactions_sha256": "9a9ff19f68ad5f272d5adb5bdbd7ca18a17aefd6aafd56d2f51995d22ae8b7b5",
+        "held_out_sha256": "bf38d8325285338f1c66867f724a0e4501216b9392f32f11d6aeeb4e10699d92",
+        "held_out_rows": 576977,
+        "halves_seed": 2026,
+        "note": "The train and validation rows of the companion contract (its interactions.csv, without the held-out rows) must be byte-identical to the split built here (interactions_sha256). Its held-out (test) rows are sealed until the companion study opens them: they are not written here, neither trained on nor evaluated, except by the deferred confirmation step (protocol section 10), which checks them against held_out_sha256. The validation users are split into a selection half (validation.txt) and an assessment half (test.txt), with the seed and rule of the companion study's pilot."
+      },
       "metadata_policy": {
         "releases": [
           "2014",
@@ -40,7 +51,7 @@
     },
     "video-games": {
       "source": "amazon_2018_5core",
-      "description": "Amazon Review Data 2018 (Ni et al.), file Video_Games_5.json.gz: iterative 5-core, then 70/10/20",
+      "description": "Amazon Review Data 2018 (Ni et al.), file Video_Games_5.json.gz: iterative 5-core, then 70/10/20 (the split algorithm of the companion study)",
       "root_category": "Video Games",
       "minimum_degree": 5,
       "metadata_policy": {
@@ -71,7 +82,7 @@
     },
     "arts-crafts-and-sewing": {
       "source": "amazon_2018_5core",
-      "description": "Amazon Review Data 2018 (Ni et al.), file Arts_Crafts_and_Sewing_5.json.gz: iterative 5-core, then 70/10/20",
+      "description": "Amazon Review Data 2018 (Ni et al.), file Arts_Crafts_and_Sewing_5.json.gz: iterative 5-core, then 70/10/20 (the split algorithm of the companion study)",
       "root_category": "Arts, Crafts & Sewing",
       "minimum_degree": 5,
       "metadata_policy": {

@@ -280,6 +280,76 @@ both freeze stages still pass).
   that last freeze (hash 81de9c7f…, the one of the fix), stage full carries the corrected protocol text.
 - **Kept for a later check.** The values of the deleted seed 42 are written above. The repeated run of seed 42 should give the
   same best epoch and validation value; it gives the same `vectors.npz` hash only if the GPU computation is deterministic.
-  The outcome of that comparison will be recorded here.
+  Outcome (24/11/2026; the repeated run stopped after 970 epochs, 12.8 h, under base hash 81de9c7f…): the same number of
+  epochs (970), the same best epoch (870), the same validation Recall@20 at the best epoch (0.09534251393556457, equal to the
+  last digit), and the same validation Recall@20 at the 17 other epochs for which the first run was noted (epochs 10 to 970,
+  equal to 8 digits). The `vectors.npz` sha256 is different (ee010437… against 72b1b4f7…). The first run was deleted, so the
+  two arrays could not be compared; a check shows that the hash of a `.npz` file does not depend on the time of saving, so
+  some float32 values differ. The GPU computation is therefore not bit-for-bit deterministic, but it reproduces every
+  ranking result that was compared. The study claims reproducibility to the precision of the metrics, not bit for bit.
 - **Effect on the schedule.** The whole workflow starts again on the evening of 23/11/2026.
 - **Not changed.** Configuration, parameters, models, data, prior, controls, selection, statistics and protocol rules.
+
+## 25/11/2026 – Alignment with a companion study; new split, endpoint and budget; workflow restarted
+
+- **Why.** The results of this study may be referred to by a companion study of the group (taxonomy-based fusion inside
+  the graph model), and may refer to it, if the study is written up. That needs the same Amazon-Book split and the same
+  primary endpoint, and the companion study's sealed test must stay sealed. Decided by the supervisor on 25/11/2026,
+  before any sweep or test result of this study; the companion study had no Amazon-Book run yet. The study stays
+  independent: its questions, design and conclusions do not depend on the other study (protocol section 14).
+- **State before the change.** Two LightGCN Amazon-Book runs had finished on the previous split (seed 42: 970 epochs,
+  stopped early, best epoch 870, validation Recall@20 0.09534; seed 0: 1,000 epochs, hit the cap, best epoch 930,
+  validation Recall@20 0.09573) and seed 1 was at epoch 147. The run was stopped and every run was deleted (the whole
+  `log/` folder); none is used. A note on the cap kept from those runs: on seeds 42 and 0 the best validation value up to
+  epoch 800 was 0.29% and 0.84% below the final best, and the last 100 epochs added less than 0.4%.
+- **Split.** The companion study's split for every dataset: users with fewer than 3 interactions dropped, ids by original
+  id (string sort), one generator `numpy.random.default_rng([2026, user])` per user, test = max(1, ⌊0.2 n⌋), validation =
+  max(1, ⌊0.1 n⌋), the rest train (`taxsem/data/interactions.py`). Checked on Amazon-Book: the train and validation rows
+  rebuilt here from the public LightGCN files are byte-identical to the companion contract (sha256 9a9ff19f…, 2,407,131
+  rows), with identical user and item numbering; the build stops if they differ (pinned in `configs/datasets.json`).
+  NumPy is 1.26.4 in both studies.
+- **Amazon-Book test split.** The held-out 20% (576,977 rows; the companion study's sealed test, sha256 bf38d832… pinned
+  for the optional confirmation) is not written: it is neither trained on nor evaluated. The validation users are split
+  with the rule and seed of the companion study's pilot: selection half 26,321 users (`validation.txt`), assessment half
+  26,322 users (`test.txt`, the test split of this study, opened once). Users with a target there: 10,559 (LT), 1,527 (NC).
+  The companion study will judge its pilot on the same half; its pass rule is fixed in numbers in advance.
+- **Primary endpoint.** LT Recall@20 ranked within the long tail (only LT items are candidates), and NC within the
+  near-cold group, for the primary family, the selection objective, the replication criterion and the sensitivity
+  criterion; the whole-catalogue metrics stay as secondary outcomes (protocol section 9). The reason of this study's own:
+  a blind power check on the two finished checkpoints of the previous split (validation only; a null contrast, shuffled
+  labels seed 101 against the mean of seeds 102 and 103, additive arm, w = 0.1 and 0.3; no real-taxonomy arm was scored).
+  Over the whole catalogue the base LT Recall@20 is 0.0052 and NC 0.00056; the minimum detectable effect (80% power, the
+  worst Holm level, 5 seeds extrapolated from 2) is 7–15% relative for LT and 57–274% for NC on 10,559 / 1,527 users,
+  against the 2% practical threshold. Within the group the base values are 0.109 (LT) and 0.382 (NC) and the minimum
+  detectable effect is 1.5–3.1% (LT) and 1.5–3.6% (NC). On the full held-out rows of the companion study (30,705 / 5,752
+  users) it would be 0.9–1.8% and 0.8–1.9%. The scripts were kept outside the repository; they are summarised here.
+- **Labels.** The taxonomy rule is unchanged (one label per item, first_informative, merge_t10). Compared with the
+  companion study's labels on the 91,599 Amazon-Book items: the same single leaf for 78.6%, our leaf among its several
+  labels for 17.3% (it keeps several labels per item), 2.3% invalid here (root only), 1.8% deeper there (we merge small
+  leaves), 1 item on another branch. The Amazon-Book taxonomy built on the new split is identical in size to the previous
+  one (377 leaves, 36 level-2 groups, 97.72%), because every item has at least 2 train interactions.
+- **Training budget.** Written once in `configs/_common.txt` and inherited by both models (as in the companion study's
+  configuration): lr 0.001, L2 1e-4, batch 2048, 64 dimensions, 3 layers, validation every epoch, patience 20, cap 1000.
+  Before: LightGCN batch 1024 except on Amazon-Book, validation every 10 epochs, patience 10 evaluations (100 epochs);
+  SimGCL cap 200. A test pins the effective parameters and checks that no model file overrides a shared key. On the
+  previous runs, patience 20 would have stopped LightGCN Amazon-Book near epochs 400–450 with a validation value about 3%
+  below the value reached later; the companion study accepts the same for its reference backbone, and this study now
+  matches it. The number of runs that hit the cap is reported.
+- **Code layout.** Only models in `taxsem/models/` (`lightgcn.py`, `simgcl.py`); `taxsem/nn/` (`graph.py`, `losses.py`,
+  `backbones.py`); `taxsem/training/` (`train.py`, `tune.py`); the method is named TaxPrior and lives in
+  `taxsem/taxprior/` (before `taxsem/prior/`). TaxPrior trains nothing, so it is treated as a method applied to a model,
+  not as a model. The freeze patterns cover the new folders; a test checks that every code file is hashed and that every
+  `__init__.py` stays empty (the freeze skips them).
+- **Optional companion confirmation.** `taxsem/experiments/companion_confirmation.py`, declared now (protocol section 10):
+  only after the companion study has opened its own sealed test, and after this study's Amazon-Book test, the
+  configurations already selected and tested here are scored once on its held-out rows (pinned hash and row count), and
+  the primary family is reported apart. It changes nothing in this study and is not in `scripts/run_all.sh`.
+- **Checks.** 55 tests pass on the CPU and the GPU (new: the companion split rule, the validation halves, the companion
+  hash, the companion parts of the build, the within-group ranking against the reference implementation, the inherited
+  configuration, the freeze coverage, and the confirmation step in the end-to-end test). Trial runs on the real data
+  (written apart and deleted): LightGCN 3 epochs and SimGCL 1 epoch on Amazon-Book, 2 epochs of each on Video Games and
+  Arts-Crafts-Sewing; controls, sweep (207 evaluations, 0.66 s each) and selection on the Amazon-Book trial checkpoint, the
+  selection checked to maximise the within-group LT endpoint on all 74 rows (threshold 99.5%). No trial sweep on Video
+  Games.
+- **Not changed.** Research questions, levels of conclusion, item groups, arms, label sources and controls, weight grid,
+  thresholds, seeds, statistical tests, the taxonomy rule and the sensitivity analysis design.

@@ -47,6 +47,7 @@ def unique_configs(selection_rows, model, seed):
 
 
 def evaluate_checkpoint(ctx, evaluator, configs, writer):
+    endpoint = ctx.experiment["evaluation"]["primary"]["group"]
     per_user = {}
     for group in ctx.data.group_masks:
         per_user["users::{}".format(group)] = None
@@ -65,8 +66,8 @@ def evaluate_checkpoint(ctx, evaluator, configs, writer):
             for metric, values in entry["per_user"].items():
                 if metric != "users":
                     per_user["{}::{}::{}".format(key, group, metric)] = values
-        logger.info("Test Evaluated: config=%s recall@20_overall=%.8f recall@20_lt=%.8f time=%.1fs", key,
-                    result["overall"]["recall@20"], result.get("long_tail_1_10", {}).get("recall@20", float("nan")),
+        logger.info("Test Evaluated: config=%s recall@20_overall=%.8f recall@20_%s=%.8f time=%.1fs", key,
+                    result["overall"]["recall@20"], endpoint, result.get(endpoint, {}).get("recall@20", float("nan")),
                     time.time() - started)
     return {k: v for k, v in per_user.items() if v is not None}
 

@@ -1,14 +1,16 @@
 {
   "dataset": "video-games",
-  "algorithm": "per-user-shuffle-70-10-20",
-  "seed": 42,
+  "algorithm": "per-user-numpy-70-10-20",
+  "seed": 2026,
   "ratios": {
     "train": 0.7,
     "validation": 0.1,
     "test": 0.2
   },
   "minimum_degree": 5,
-  "rounding": "train = round(0.7 n), validation = round(0.1 n), test = the remainder",
+  "rounding": "test = max(1, floor(0.2 n)), validation = max(1, floor(0.1 n)), train = the rest; numpy.random.default_rng([seed, user]) permutes the user's items (ascending ids): the first test-size positions are test, the next validation-size are validation",
+  "minimum_user_interactions": 3,
+  "dropped_users": 0,
   "role": "experiment",
   "source": "amazon_2018_5core",
   "raw_sha256": {
@@ -25,16 +27,17 @@
   "counts": {
     "users": 50626,
     "items": 16882,
-    "train": 324979,
-    "validation": 43730,
-    "test": 85172,
-    "items_without_train": 7,
-    "users_without_validation": 15963
+    "train": 319634,
+    "validation": 56560,
+    "test": 77687,
+    "items_without_train": 2,
+    "users_without_validation": 0
   },
+  "evaluation_split": "standard",
   "split_sha256": {
-    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
-    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
-    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
+    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
+    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
   },
   "id_lists_sha256": {
     "user": "414c721b15f4137940e239a966f994a2f7fa28762b9843fd5ad85470a74574d0",

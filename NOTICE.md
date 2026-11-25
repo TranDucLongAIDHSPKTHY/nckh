@@ -2,8 +2,9 @@
 
 ## Code
 
-- `taxsem/models/lightgcn.py`, `simgcl.py`, `losses.py` and `graph.py` are copied or adapted from **ID-GRec** by Yi Zhang
-  et al. (https://github.com/BlueGhostYi/ID-GRec, commit 85a2b15), with the authors' permission.
+- `taxsem/models/lightgcn.py`, `taxsem/models/simgcl.py`, `taxsem/nn/losses.py` and `taxsem/nn/graph.py` are copied or
+  adapted from **ID-GRec** by Yi Zhang et al. (https://github.com/BlueGhostYi/ID-GRec, commit 85a2b15), with the authors'
+  permission.
   - Related paper: Y. Zhang, Y. Zhang, L. Sang, V. S. Sheng, "Simplify to the Limit! Embedding-less Graph Collaborative
     Filtering for Recommender Systems", ACM TOIS 43(1), 2025, doi:10.1145/3701230.
   - Email from Yi Zhang, 13/11/2026: "We are happy to grant permission to use, modify, and publicly redistribute the
@@ -15,10 +16,12 @@
     - `losses.py`: verbatim;
     - `graph.py`: `convert_sp_mat_to_sp_tensor` is verbatim. `sparse_adjacency_matrix` uses no cache and is built with
       `sp.bmat`; the resulting matrix is identical to the original (test in `tests/test_models.py`).
-  - `taxsem/models/backbones.py` converts the adjacency matrix to a torch CSR tensor for speed.
+  - `taxsem/nn/backbones.py` converts the adjacency matrix to a torch CSR tensor for speed.
 - Models: LightGCN (X. He et al., SIGIR 2020, doi:10.1145/3397271.3401063); SimGCL (J. Yu et al., SIGIR 2022,
   doi:10.1145/3477495.3532110).
-- Everything else (data, taxonomy, evaluation, prior, controls, protocol, statistics) is written by the research group.
+- Everything else (data, taxonomy, evaluation, the TaxPrior method, controls, protocol, statistics) is written by the
+  research group. The split algorithm and the within-group ranking endpoint follow the conventions of a companion study
+  of the group (protocol section 14); the code here is its own.
 
 ## Data
 

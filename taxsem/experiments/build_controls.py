@@ -21,7 +21,7 @@ from taxsem import common, runtime
 from taxsem.data.dataset import Dataset
 from taxsem.experiments.context import (controls_config, controls_dir, kmeans_file, load_run, load_taxonomy,
                                         sensitivity_views)
-from taxsem.prior import controls as control_lib
+from taxsem.taxprior import controls as control_lib
 
 logger = logging.getLogger("taxsem")
 

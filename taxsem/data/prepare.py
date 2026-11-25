@@ -3,6 +3,10 @@
     python -m taxsem.data.prepare --dataset video-games
     python -m taxsem.data.prepare --dataset amazon-book          # reads the Books metadata (~21 GB), about 3 minutes
 
+The split is the one of the companion study (taxsem/data/interactions.py). On Amazon-Book (`evaluation_split =
+companion_validation_halves` in configs/datasets.json) its held-out part is not written, and the validation users are
+split into a selection half (validation.txt) and an assessment half (test.txt); the train and validation rows are
+checked against the SHA-256 of the companion contract.
 Output: data/processed/<dataset>/{train,validation,test}.txt, item_list.txt, user_list.txt, item_train_degree.npy,
 metadata/ (merged category paths), taxonomy/ (three-level labels), table/ (readable tables), manifest.json,
 prepare.log. The split is not rebuilt if it already exists (unless --force): the split is fixed after the first build.
@@ -28,18 +32,46 @@ def log(message):
 
 
 def load_raw_pairs(spec):
-    """Returns ((user_key, item_key) pairs, user org-id function, item org-id function, user sort key, item sort key,
-    raw sources)."""
+    """Returns ((original user id, original item id) pairs as strings, raw sources). The ids are the original ones (the
+    ASIN for items), so that users and items are numbered in ascending order of their original ids (string sort), as
+    in the companion study."""
     raw = {name: common.resolve_path(path) for name, path in spec["raw"].items()}
     if spec["source"] == "lightgcn_public":
         pairs = interactions.read_lightgcn_file(raw["train"]) | interactions.read_lightgcn_file(raw["test"])
         items = interactions.read_id_list(raw["item_list"])
         users = interactions.read_id_list(raw["user_list"])
-        return pairs, users.__getitem__, items.__getitem__, int, int, raw
+        return {(users[u], items[i]) for u, i in pairs}, raw
     if spec["source"] == "amazon_2018_5core":
-        pairs = interactions.read_amazon_reviews(raw["reviews"])
-        return pairs, str, str, None, None, raw
+        return interactions.read_amazon_reviews(raw["reviews"]), raw
     raise ValueError("Unsupported data source: {}".format(spec["source"]))
+
+
+def companion_parts(name, spec, train, validation, test):
+    """Amazon-Book shares the split of the companion study, whose held-out (test) part is sealed until that study opens
+    it. That part is not written here: its rows are neither trained on nor evaluated (they stay ordinary unseen
+    candidates, as in the companion study's own validation). The validation users are split into a selection half
+    (validation.txt: early stopping and the choice of w) and an assessment half (test.txt: the test split of this study,
+    opened once). The train and validation rows must be byte-identical to the companion contract (pinned SHA-256)."""
+    companion = spec["companion"]
+    digest = interactions.companion_interactions_sha256(train, validation)
+    if digest != companion["interactions_sha256"]:
+        raise RuntimeError("{}: the split differs from the companion contract (sha256 {} != {}); nothing written".format(
+            name, digest, companion["interactions_sha256"]))
+    if len(test) != int(companion["held_out_rows"]):
+        raise RuntimeError("{}: {} held-out rows, the companion contract has {}".format(
+            name, len(test), companion["held_out_rows"]))
+    selection, assessment = interactions.validation_halves({u for u, _ in validation}, companion["halves_seed"])
+    parts = {"train": train, "validation": {(u, i) for u, i in validation if u in selection},
+             "test": {(u, i) for u, i in validation if u in assessment}}
+    info = {"evaluation_split": spec["evaluation_split"], "companion_interactions_sha256": digest,
+            "companion_interactions_identical": True, "companion_held_out_rows_not_used": len(test),
+            "companion_held_out_sha256": companion["held_out_sha256"],
+            "halves_seed": companion["halves_seed"], "selection_users": len(selection),
+            "assessment_users": len(assessment)}
+    log("Companion Split Checked: dataset={} train+validation sha256={} identical; held-out rows not written={}; "
+        "validation users: selection half {}, assessment half {} (the test split of this study)".format(
+            name, digest, len(test), len(selection), len(assessment)))
+    return parts, info
 
 
 def build_split(name, config, spec, output, force):
@@ -47,32 +79,44 @@ def build_split(name, config, spec, output, force):
     if (output / "split_manifest.json").is_file() and not force:
         log("Split exists, reused (the split is fixed): {}".format(output))
         return common.read_json(output / "split_manifest.json")
-    pairs, user_org, item_org, user_key, item_key, raw = load_raw_pairs(spec)
+    pairs, raw = load_raw_pairs(spec)
     log("Raw Interactions: dataset={} distinct (user, item) pairs={}".format(name, len(pairs)))
     minimum_degree = int(spec.get("minimum_degree", split_cfg["minimum_degree"]))
     core, core_stats = interactions.iterative_k_core(pairs, minimum_degree)
     log("K-core Filter: k={} {}".format(minimum_degree, core_stats))
-    remapped, users, items = interactions.remap(core, user_key, item_key)
+    kept, dropped = interactions.drop_small_users(core, split_cfg["minimum_user_interactions"])
+    remapped, users, items = interactions.remap(kept)
     train, validation, test = interactions.per_user_split(remapped, split_cfg["seed"], split_cfg["ratios"])
     assert not (train & validation or train & test or validation & test), "the split parts overlap"
     assert train | validation | test == remapped, "the split does not cover the data"
+    evaluation_split = spec.get("evaluation_split", "standard")
+    info = {"evaluation_split": evaluation_split}
+    if evaluation_split == "companion_validation_halves":
+        parts, info = companion_parts(name, spec, train, validation, test)
+    elif evaluation_split == "standard":
+        parts = {"train": train, "validation": validation, "test": test}
+    else:
+        raise ValueError("Unknown evaluation_split: {}".format(evaluation_split))
     num_users, num_items = len(users), len(items)
-    for split, part in zip(SPLITS, (train, validation, test)):
-        interactions.write_split_file(output / "{}.txt".format(split), part, num_users)
-    interactions.write_id_list(output / "user_list.txt", [user_org(u) for u in users])
-    interactions.write_id_list(output / "item_list.txt", [item_org(i) for i in items])
+    for split in SPLITS:
+        interactions.write_split_file(output / "{}.txt".format(split), parts[split], num_users)
+    interactions.write_id_list(output / "user_list.txt", users)
+    interactions.write_id_list(output / "item_list.txt", items)
     degrees = np.zeros(num_items, dtype=np.int64)
     np.add.at(degrees, np.fromiter((i for _, i in train), dtype=np.int64, count=len(train)), 1)
     common.save_npy(output / "item_train_degree.npy", degrees)
     manifest = {
         "dataset": name, "algorithm": split_cfg["algorithm"], "seed": split_cfg["seed"],
         "ratios": split_cfg["ratios"], "minimum_degree": minimum_degree, "rounding": split_cfg["rounding"],
+        "minimum_user_interactions": split_cfg["minimum_user_interactions"], "dropped_users": len(dropped),
         "role": spec.get("role", "experiment"),
         "source": spec["source"], "raw_sha256": {k: common.sha256_file(v) for k, v in raw.items()},
         "k_core": core_stats,
-        "counts": {"users": num_users, "items": num_items, "train": len(train), "validation": len(validation),
-                   "test": len(test), "items_without_train": int((degrees == 0).sum()),
-                   "users_without_validation": int(num_users - len({u for u, _ in validation}))},
+        "counts": {"users": num_users, "items": num_items, "train": len(parts["train"]),
+                   "validation": len(parts["validation"]), "test": len(parts["test"]),
+                   "items_without_train": int((degrees == 0).sum()),
+                   "users_without_validation": int(num_users - len({u for u, _ in parts["validation"]}))},
+        **info,
         "split_sha256": {s: common.sha256_file(output / "{}.txt".format(s)) for s in SPLITS},
         "id_lists_sha256": {s: common.sha256_file(output / "{}_list.txt".format(s)) for s in ("user", "item")},
         "note": "Fixed split: do not rebuild or re-split.",

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from taxsem.prior import controls, prototypes, selection, transforms
+from taxsem.taxprior import controls, prototypes, selection, transforms
 
 
 def setup(seed=0, items=60, dim=5):

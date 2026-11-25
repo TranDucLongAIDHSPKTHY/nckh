@@ -1,14 +1,22 @@
 """Read raw interactions, iterative k-core filtering, contiguous id remapping and the per-user 70/10/20 split.
 
-Split algorithm (declared in advance): users in ascending order, each user's items sorted ascending and shuffled with
-ONE `random.Random(seed)` generator for the whole dataset; train = round(0.7 n), validation = round(0.1 n),
-test = the remainder. After the k-core filter, user and item ids are remapped to be contiguous.
+Split algorithm (declared in advance; the split of the companion study, reproduced exactly):
+- users with fewer than 3 interactions are dropped, then users and items are numbered in ascending order of their
+  original ids (string sort);
+- every user has its own generator `numpy.random.default_rng([seed, user])`, so a change of one user never moves the
+  split of another; it permutes the user's items, sorted by id;
+- the first max(1, floor(0.2 n)) positions of the permutation are test, the next max(1, floor(0.1 n)) validation, the
+  rest train (floors, never Python round()).
+Validation halves (`validation_halves`): the validation users, sorted, permuted by `numpy.random.default_rng(seed)`; the
+first half (floor) is the selection half, the rest the assessment half.
 """
 
 import collections
+import csv
 import gzip
+import hashlib
+import io
 import json
-import random
 from pathlib import Path
 
 import numpy as np
@@ -87,23 +95,61 @@ def remap(pairs, user_key=None, item_key=None):
     return {(user_index[u], item_index[i]) for u, i in pairs}, users, items
 
 
+MINIMUM_USER_INTERACTIONS = 3
+
+
+def drop_small_users(pairs, minimum=MINIMUM_USER_INTERACTIONS):
+    """Drop the users with fewer than `minimum` interactions (before the ids are assigned). Returns (pairs, dropped)."""
+    degree = collections.Counter(u for u, _ in pairs)
+    dropped = sorted(u for u, d in degree.items() if d < minimum)
+    small = set(dropped)
+    return {(u, i) for u, i in pairs if u not in small}, dropped
+
+
+def split_counts(n, ratios):
+    """(train, validation, test) sizes of a user with n interactions: held-out parts floored, at least 1 each."""
+    test = max(1, int(ratios["test"] * n))
+    validation = max(1, int(ratios["validation"] * n))
+    if n - test - validation < 1:
+        raise ValueError("a user needs at least {} interactions".format(MINIMUM_USER_INTERACTIONS))
+    return n - test - validation, validation, test
+
+
 def per_user_split(pairs, seed, ratios):
-    """Per-user split. Returns (train, validation, test) as sets of (user, item)."""
+    """Per-user split (module docstring). pairs: (user, item) with remapped integer ids. Returns (train, validation,
+    test) as sets of (user, item)."""
     by_user = collections.defaultdict(list)
     for user, item in pairs:
         by_user[user].append(item)
     parts = {"train": set(), "validation": set(), "test": set()}
-    rng = random.Random(int(seed))
     for user in sorted(by_user):
         items = sorted(by_user[user])
-        rng.shuffle(items)
-        degree = len(items)
-        train_count = min(round(ratios["train"] * degree), degree)
-        validation_count = min(round(ratios["validation"] * degree), degree - train_count)
-        parts["train"].update((user, item) for item in items[:train_count])
-        parts["validation"].update((user, item) for item in items[train_count:train_count + validation_count])
-        parts["test"].update((user, item) for item in items[train_count + validation_count:])
+        _, n_validation, n_test = split_counts(len(items), ratios)
+        order = np.random.default_rng([int(seed), int(user)]).permutation(len(items))
+        parts["test"].update((user, items[k]) for k in order[:n_test])
+        parts["validation"].update((user, items[k]) for k in order[n_test:n_test + n_validation])
+        parts["train"].update((user, items[k]) for k in order[n_test + n_validation:])
     return parts["train"], parts["validation"], parts["test"]
+
+
+def validation_halves(users, seed):
+    """Split the validation users into a selection half and an assessment half (module docstring). Returns two sets."""
+    ids = np.array(sorted(int(u) for u in set(users)), dtype=np.int64)
+    order = np.random.default_rng(int(seed)).permutation(len(ids))
+    half = len(ids) // 2
+    return set(ids[order[:half]].tolist()), set(ids[order[half:]].tolist())
+
+
+def companion_interactions_sha256(train, validation):
+    """SHA-256 of the train + validation rows written as the companion study writes its interactions.csv
+    (header `user_id,item_id,split`, rows sorted, split `train` or `val`, LF line ends). Its held-out part is not
+    included, so this hash checks the shared part of the split without the held-out rows ever being written."""
+    rows = sorted([(u, i, "train") for u, i in train] + [(u, i, "val") for u, i in validation])
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(("user_id", "item_id", "split"))
+    writer.writerows(rows)
+    return hashlib.sha256(buffer.getvalue().encode("utf-8")).hexdigest()
 
 
 def write_split_file(path, pairs, num_users):

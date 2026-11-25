@@ -1,7 +1,7 @@
-"""The path contract (config_path/) and the per-model configuration files (configs/<Model>.txt).
+"""The path contract (config_path/) and the per-model configuration files (configs/_common.txt, configs/<Model>.txt).
 
-The effective training parameters are pinned here: the refactoring that moved them from one JSON file to one file per
-model must not change a single value or type, because a run that was interrupted is resumed with the new files.
+The effective training parameters are pinned here (value and type), so that a change of the configuration files cannot
+change a run without this test being changed too.
 """
 
 import os
@@ -13,7 +13,7 @@ import pytest
 
 from config_path import config_path as paths
 from taxsem import common
-from taxsem.models import train
+from taxsem.training import train
 from taxsem.protocol import freeze
 
 ROOT = paths.PROJECT_ROOT
@@ -71,23 +71,40 @@ def test_every_dataset_has_its_raw_and_metadata_locations_in_config_path():
     assert paths.raw_sources("a-dataset-that-is-not-listed") is None
 
 
-def test_effective_model_parameters_did_not_change():
+SHARED_TRAINING = {"embedding_size": 64, "layers": 3, "learning_rate": 0.001, "reg_lambda": 0.0001, "batch_size": 2048,
+                   "max_epochs": 1000, "eval_interval": 1, "patience": 20}
+
+
+def test_effective_model_parameters():
+    """The training budget is written once (configs/_common.txt, the conventions of the companion study's reference
+    backbone) and is the same for every model and dataset; each model file adds only its own keys."""
     shared, lightgcn = train.model_config("LightGCN", [], "amazon-book")
-    assert shared["selection"] == {"metric": "recall", "k": 20, "group": "overall"}
-    expected = {"embedding_size": 64, "layers": 3, "learning_rate": 0.001, "reg_lambda": 0.0001, "batch_size": 2048,
-                "max_epochs": 1000, "eval_interval": 10, "patience": 10}
+    assert shared == {"selection": {"metric": "recall", "k": 20, "group": "overall"},
+                      "negative_sampling": common.load_model_common()["negative_sampling"]}
+    expected = dict(SHARED_TRAINING)
     assert lightgcn == expected and {k: type(v) for k, v in lightgcn.items()} == {k: type(v) for k, v in expected.items()}
-    assert train.model_config("LightGCN", [], "video-games")[1] == dict(expected, batch_size=1024)   # only Amazon-Book
-    simgcl = train.model_config("SimGCL", [], "amazon-book")[1]
-    assert simgcl == {"embedding_size": 64, "layers": 3, "learning_rate": 0.001, "reg_lambda": 0.0001, "batch_size": 2048,
-                      "max_epochs": 200, "eval_interval": 1, "patience": 20, "ssl_lambda": 0.5, "epsilon": 0.05,
-                      "temperature": 0.2}
+    simgcl_expected = dict(SHARED_TRAINING, ssl_lambda=0.5, epsilon=0.05, temperature=0.2)
+    for dataset in ("amazon-book", "video-games", "arts-crafts-and-sewing"):
+        assert train.model_config("LightGCN", [], dataset)[1] == expected
+        simgcl = train.model_config("SimGCL", [], dataset)[1]
+        assert simgcl == simgcl_expected and {k: type(v) for k, v in simgcl.items()} == {
+            k: type(v) for k, v in simgcl_expected.items()}
     assert common.load_model_config("SimGCL")["tuning"] == {"enabled": True, "seed": 42,
                                                             "grid": {"ssl_lambda": [0.1, 0.5, 2.0]}}
     assert "tuning" not in common.load_model_config("LightGCN")
     assert train.model_config("SimGCL", ["ssl_lambda=2.0"], "video-games")[1]["ssl_lambda"] == 2.0
     with pytest.raises(KeyError):
         train.model_config("SimGCL", ["not_a_parameter=1"], "video-games")
+
+
+def test_no_model_file_overrides_the_shared_training_keys():
+    """A model may override a shared key only on purpose; today none does, so every model trains with the same budget."""
+    shared = set(common.load_model_common()) - set(train.SHARED_SETTINGS)
+    assert shared == set(SHARED_TRAINING)
+    for model in ("LightGCN", "SimGCL"):
+        spec = common.load_model_config(model)
+        assert not shared & set(spec), model
+        assert not spec.get("dataset_overrides"), model
 
 
 def test_settings_file_format(tmp_path):
@@ -110,3 +127,17 @@ def test_the_path_contract_and_the_model_files_are_part_of_the_base_freeze():
             "configs/datasets.json"} <= names
     assert "configs/models.json" not in names
     assert {p.relative_to(ROOT).as_posix() for p in freeze.files("full")} >= names
+
+
+def test_every_code_file_is_hashed_by_the_freeze():
+    """Every module of taxsem/ is in a frozen stage: the models, network parts and training code in stage base, the
+    TaxPrior, statistics and experiment code in stage full. The freeze skips __init__.py, so those files must stay empty."""
+    code = {p.relative_to(ROOT).as_posix() for p in (ROOT / "taxsem").rglob("*.py") if p.name != "__init__.py"}
+    base = {p.relative_to(ROOT).as_posix() for p in freeze.files("base")}
+    full = {p.relative_to(ROOT).as_posix() for p in freeze.files("full")}
+    assert {c for c in code if c.split("/")[1] in ("models", "nn", "training", "data", "eval")} <= base
+    assert code - {"taxsem/protocol/freeze.py"} <= full        # freeze.py is the tool that computes the hashes
+    for init in (ROOT / "taxsem").rglob("__init__.py"):
+        assert init.read_bytes() == b"", init
+    models = {p.name for p in (ROOT / "taxsem" / "models").glob("*.py")}
+    assert models == {"__init__.py", "lightgcn.py", "simgcl.py"}   # only models live in taxsem/models/

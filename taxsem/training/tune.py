@@ -1,11 +1,11 @@
 """Base-model parameter sweep on VALIDATION (configs/<Model>.txt → tuning), with the seed tuning.seed only.
 
-    python -m taxsem.models.tune --dataset amazon-book --model SimGCL
+    python -m taxsem.training.tune --dataset amazon-book --model SimGCL
 
 - Every grid value is trained with seed 42 (tag tune_<parameter>=<value>), with the same checkpoint selection as a main
   run.
 - The value with the highest overall Recall@20 on validation is chosen; ties go to the smaller value.
-- Writes log/<Model>/<dataset>/tuning.json and tuning.log. Main runs (taxsem.models.train, tag main) read the chosen
+- Writes log/<Model>/<dataset>/tuning.json and tuning.log. Main runs (taxsem.training.train, tag main) read the chosen
   value; the main seed-42 run reuses the tuning run of the chosen value (same seed, same configuration) instead of
   training again.
 The test split is not evaluated.
@@ -16,7 +16,7 @@ import logging
 import sys
 
 from taxsem import common, runtime
-from taxsem.models import train as train_lib
+from taxsem.training import train as train_lib
 from taxsem.protocol import freeze
 
 logger = logging.getLogger("taxsem")
@@ -37,7 +37,7 @@ def chosen_value(dataset, model):
         return None
     path = tuning_path(dataset, model)
     if not path.is_file():
-        raise SystemExit("{} {}: the parameter sweep has not been run. Run first: python -m taxsem.models.tune "
+        raise SystemExit("{} {}: the parameter sweep has not been run. Run first: python -m taxsem.training.tune "
                          "--dataset {} --model {}".format(dataset, model, dataset, model))
     record = common.read_json(path)
     return record["parameter"], record["chosen"], tune_tag(record["parameter"], record["chosen"])
@@ -59,7 +59,8 @@ def run(dataset, model, device=None):
             selected = manifest["selected_validation"]
             results.append({"value": value, "selected_epoch": manifest["selected_epoch"],
                             "validation_recall@20_overall": selected["overall"]["Recall@20"],
-                            "validation_recall@20_lt": selected.get("long_tail_1_10", {}).get("Recall@20")})
+                            "validation_recall@20_lt": selected.get("long_tail_1_10", {}).get("Recall@20"),
+                            "validation_recall@20_lt_within": selected.get("long_tail_1_10_within", {}).get("Recall@20")})
             logger.info("Tuning Result: %s=%s selected_epoch=%d recall@20_overall=%.8f", name, value,
                         manifest["selected_epoch"], selected["overall"]["Recall@20"])
         best = max(r["validation_recall@20_overall"] for r in results)

@@ -3,16 +3,16 @@
   "split": {
     "users": 52643,
     "items": 91599,
-    "train": 2088732,
-    "validation": 296550,
-    "test": 598826,
+    "train": 2129799,
+    "validation": 139313,
+    "test": 138019,
     "items_without_train": 0,
-    "users_without_validation": 0
+    "users_without_validation": 26322
   },
   "split_sha256": {
-    "train": "f2c0920a65359d5b90ea3a257fbeb555536f50415e709334c9705431eef52b8b",
-    "validation": "4a6e0d787e0fc4d0bca4236c0223f61ff408d86943fae66b1c964304bee0a3d6",
-    "test": "fd568c805df9cb75de98c6798bdc998a18a99d98ea350016d9bc2060ab3dd34a"
+    "train": "c1733d465b48b39216b5f966fff70806fa44e0dcee3e10ec3d9e45d518145439",
+    "validation": "e52b04929c587572d9ee774828fd406d762fc30538dd527d359887b933d3d8a3",
+    "test": "b570c049b0ad733e4690953385622444da1cff2a6349549193b914afbbc991f6"
   },
   "metadata_coverage_percent": 100.0,
   "taxonomy_levels": {
@@ -30,9 +30,9 @@
     "invalid_foreign_root": 0
   },
   "catalog_items_by_group": {
-    "near_cold_1_5": 2042,
-    "long_tail_1_10": 31535,
-    "warm_gt10": 60064,
+    "near_cold_1_5": 1793,
+    "long_tail_1_10": 30360,
+    "warm_gt10": 61239,
     "cold_0": 0
   }
 }

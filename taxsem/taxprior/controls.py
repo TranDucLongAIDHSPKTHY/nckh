@@ -6,7 +6,7 @@ Each control rules out a different explanation of a taxonomy gain:
 - K-means (fitted on the frozen vectors of the checkpoint itself): the part due to behaviour-based grouping (it stands
   for the prototype idea of NCL; it is not NCL);
 - root (one group = every valid item): the smoothing effect;
-- D11 (taxsem/prior/transforms.py): the part due to the vector norm.
+- D11 (taxsem/taxprior/transforms.py): the part due to the vector norm.
 Leaf + parent source: shuffle the leaf labels, then derive the parents from the real tree (sizes at both levels and the
 nesting are kept); K-means with k_leaf and K-means with k_parent, same seed.
 """

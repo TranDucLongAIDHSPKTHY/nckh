@@ -16,7 +16,7 @@ import sys
 
 from taxsem import common, runtime
 from taxsem.experiments.context import result_path, selection_config, sensitivity_views
-from taxsem.prior import selection
+from taxsem.taxprior import selection
 
 logger = logging.getLogger("taxsem")
 

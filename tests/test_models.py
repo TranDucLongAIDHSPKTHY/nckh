@@ -3,8 +3,8 @@ import scipy.sparse as sp
 import torch
 
 from taxsem.data.dataset import Dataset
-from taxsem.models import backbones
-from taxsem.models import graph as data_graph
+from taxsem.nn import backbones
+from taxsem.nn import graph as data_graph
 
 GROUPS = {"long_tail_1_10": [1, 10]}
 

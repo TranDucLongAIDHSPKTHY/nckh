@@ -1,12 +1,16 @@
-"""Full-catalogue ranking evaluator: Recall@K and NDCG@K per item group.
+"""Ranking evaluator: Recall@K and NDCG@K per item group, over the whole catalogue and within a group.
 
 Evaluation rules (declared in advance):
 - Candidates = the whole catalogue. Validation removes train positives; test removes train and validation positives.
 - Score = <u, v_i>. Items are ranked by decreasing score; ties are broken by a fixed permutation
   `RandomState(tiebreak_seed).permutation(num_items)` (the item that comes first in it ranks first), shared by every
   method.
-- A group only changes the target set (targets in the group), never the ranking. Users without a target in a group do
-  not enter that group's mean. Group NDCG uses the IDCG of the group's own number of targets.
+- A group (`near_cold_1_5`, `long_tail_1_10`, ...) only changes the target set (targets in the group), never the
+  ranking. Users without a target in a group do not enter that group's mean. Group NDCG uses the IDCG of the group's
+  own number of targets.
+- Within-group ranking (`<group>_within`, for the groups of `within`; the primary endpoint of the companion study,
+  `long_tail_within`): the candidates are only the items of the group (the same removals apply), ranked by the same
+  scores and tie rule; the targets are the user's targets in the group. Same users and IDCG as the group.
 - The test split is locked (taxsem/protocol/testlock.py).
 
 Fast but exact implementation: take the top-(K+1) with torch.topk over the permuted columns and re-sort the top-K by
@@ -17,8 +21,14 @@ in tests/test_evaluator.py compare it with a pure-Python reference implementatio
 import numpy as np
 import torch
 
-from taxsem import runtime
+from taxsem import common, runtime
 from taxsem.protocol import testlock
+
+WITHIN_SUFFIX = "_within"
+
+
+def within_name(group):
+    return group + WITHIN_SUFFIX
 
 
 def tie_break_permutation(num_items, seed):
@@ -61,7 +71,9 @@ class Evaluator:
     """Evaluates user/item vectors on one split. Reused for every scoring pass (masks, permutation, target counts are
     precomputed)."""
 
-    def __init__(self, dataset, split, ks=(10, 20), tiebreak_seed=12345, device=None, batch_size=1024):
+    def __init__(self, dataset, split, ks=(10, 20), tiebreak_seed=12345, device=None, batch_size=1024, within=None):
+        """within: groups that also get a within-group ranking (default: configs/experiment.json →
+        evaluation.within_groups)."""
         if split == "test":
             testlock.require_open()
         elif split != "validation":
@@ -78,13 +90,29 @@ class Evaluator:
         self.permutation_t = torch.as_tensor(permutation, dtype=torch.long, device=self.device)
         self.inverse_t = torch.empty_like(self.permutation_t)
         self.inverse_t[self.permutation_t] = torch.arange(len(permutation), device=self.device)
-        self.groups = list(dataset.group_masks)
+        if within is None:
+            within = common.load_config("experiment")["evaluation"].get("within_groups", [])
+        unknown = [g for g in within if g not in dataset.group_masks or g == "overall"]
+        if unknown:
+            raise ValueError("within-group ranking needs item groups of the data, not {}".format(unknown))
+        self.within = list(within)
+        position = np.empty(len(permutation), dtype=np.int64)
+        position[permutation] = np.arange(len(permutation))
+        self.within_t = {}
+        for g in self.within:
+            items = np.flatnonzero(dataset.group_masks[g])                 # ascending item ids
+            local_order = np.argsort(position[items], kind="stable")     # the tie-break permutation, restricted
+            self.within_t[g] = (torch.as_tensor(items, dtype=torch.long, device=self.device),
+                                torch.as_tensor(local_order, dtype=torch.long, device=self.device))
+        self.groups = list(dataset.group_masks) + [within_name(g) for g in self.within]
         self.group_masks_t = {g: torch.as_tensor(m, dtype=torch.bool, device=self.device)
                               for g, m in dataset.group_masks.items()}
         # number of targets of each user in each group (only users with a target in the split)
         target_users = self.targets[self.users]
         self.counts = {g: np.asarray(target_users @ m.astype(np.float32)).reshape(-1).astype(np.int64)
                        for g, m in dataset.group_masks.items()}
+        for g in self.within:
+            self.counts[within_name(g)] = self.counts[g]
         discount = 1.0 / np.log2(np.arange(2, self.k_max + 2, dtype=np.float64))
         self.discount_t = torch.as_tensor(discount, dtype=torch.float64, device=self.device)
         self.cum_discount = np.concatenate([[0.0], np.cumsum(discount)])
@@ -108,8 +136,16 @@ class Evaluator:
             rows, cols = _csr_rows_to_index(self.targets, batch)
             target[torch.as_tensor(rows, device=self.device), torch.as_tensor(cols, device=self.device)] = True
             hit = target.gather(1, top)
-            for g in self.groups:
+            for g in self.group_masks_t:
                 hits[g].append(hit & self.group_masks_t[g][top])
+            for g, (items_g, local_order) in self.within_t.items():
+                k = min(self.k_max, len(items_g))
+                local_top = rank_top_k(scores[:, items_g], k, local_order, None)    # candidates: the group's items only
+                hit_g = target.gather(1, items_g[local_top])
+                if k < self.k_max:                                                   # fewer items than K in the group
+                    hit_g = torch.cat([hit_g, torch.zeros((len(batch), self.k_max - k), dtype=torch.bool,
+                                                          device=self.device)], dim=1)
+                hits[within_name(g)].append(hit_g)
         return {g: torch.cat(v) for g, v in hits.items()}
 
     def evaluate(self, user_vectors, item_vectors, keep_per_user=False):

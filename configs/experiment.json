@@ -26,7 +26,7 @@
       "ndcg"
     ],
     "tiebreak_seed": 12345,
-    "candidates": "whole catalogue; validation removes train positives; test removes train and validation positives",
+    "candidates": "whole catalogue; validation removes train positives; test removes train and validation positives. Within-group ranking (<group>_within): the candidates are only the items of the group, with the same removals",
     "groups": {
       "near_cold_1_5": [
         1,
@@ -41,10 +41,15 @@
         null
       ]
     },
+    "within_groups": [
+      "near_cold_1_5",
+      "long_tail_1_10"
+    ],
+    "within_note": "The primary endpoint ranks the long-tail items among the long-tail items only (long_tail_1_10_within; the primary endpoint of the companion study). Ranked over the whole catalogue, LT Recall@20 of LightGCN on Amazon-Book is about 0.005 and NC Recall@20 about 0.0006, so a 2% relative difference cannot be detected (blind power check, protocol section 9); within the group they are about 0.11 and 0.38. The whole-catalogue metrics stay as secondary outcomes.",
     "primary": {
       "metric": "recall",
       "k": 20,
-      "group": "long_tail_1_10"
+      "group": "long_tail_1_10_within"
     }
   },
   "prior": {
@@ -114,47 +119,78 @@
     "variants": {
       "amazon-book": {
         "name": "releases_2018_2023",
-        "releases": ["2018", "2023"],
+        "releases": [
+          "2018",
+          "2023"
+        ],
         "policy": "first_informative",
         "description": "2018 and 2023 trees only; items labelled only in 2014 lose their label.",
         "coverage_placebo": {
-          "seeds": [0, 1, 2],
+          "seeds": [
+            0,
+            1,
+            2
+          ],
           "matching": "The main taxonomy with the same number of labels removed at random, cell by cell (level-2 group of the main taxonomy x popularity stratum of the train degree: 0, 1-5, 6-10, >= 11) as the variant lost, then rebuilt with the same rule. It differs from the main taxonomy only in coverage; the variant differs from it only in which items lost their labels."
         }
       },
       "video-games": {
         "name": "release_2018",
-        "releases": ["2018"],
+        "releases": [
+          "2018"
+        ],
         "policy": "first_informative",
         "description": "2018 tree only (a single tree).",
         "coverage_placebo": {
-          "seeds": [0, 1, 2],
+          "seeds": [
+            0,
+            1,
+            2
+          ],
           "matching": "The main taxonomy with the same number of labels removed at random, cell by cell (level-2 group of the main taxonomy x popularity stratum of the train degree: 0, 1-5, 6-10, >= 11) as the variant lost, then rebuilt with the same rule. It differs from the main taxonomy only in coverage; the variant differs from it only in which items lost their labels."
         }
       },
       "arts-crafts-and-sewing": {
         "name": "release_2018",
-        "releases": ["2018"],
+        "releases": [
+          "2018"
+        ],
         "policy": "first_informative",
         "description": "2018 tree only (a single tree).",
         "coverage_placebo": {
-          "seeds": [0, 1, 2],
+          "seeds": [
+            0,
+            1,
+            2
+          ],
           "matching": "The main taxonomy with the same number of labels removed at random, cell by cell (level-2 group of the main taxonomy x popularity stratum of the train degree: 0, 1-5, 6-10, >= 11) as the variant lost, then rebuilt with the same rule. It differs from the main taxonomy only in coverage; the variant differs from it only in which items lost their labels."
         }
       }
     },
-    "levels": ["leaf", "level2"],
-    "arms": ["additive"],
+    "levels": [
+      "leaf",
+      "level2"
+    ],
+    "arms": [
+      "additive"
+    ],
     "controls": {
       "kmeans_n_init_sensitivity": []
     },
     "selection": {
       "sensitivity_thresholds": []
     },
-    "contrasts": ["real-shuffle", "real-kmeans"],
-    "groups": ["long_tail_1_10", "near_cold_1_5", "overall"],
+    "contrasts": [
+      "real-shuffle",
+      "real-kmeans"
+    ],
+    "groups": [
+      "long_tail_1_10_within",
+      "near_cold_1_5_within",
+      "overall"
+    ],
     "reporting": "Descriptive, outside the Holm family, at the main selection threshold. For every model, level, contrast and group: the paired per-user difference under the main taxonomy, the variant and the placebos (mean of the placebos), each with a 95% bootstrap interval; the total change (variant - main); the coverage effect (placebo - main: fewer labels, nothing else); the effect beyond coverage (variant - placebo: which items lost their labels); and whether the sign is kept.",
-    "criterion": "The conclusion is robust to the taxonomy releases if, for the leaf level and the groups LT and NC, (real - shuffle) and (real - K-means) keep the sign they have under the main taxonomy. If a sign changes, the placebo decides the reading: when the placebo changes it too, the change is a coverage effect; when it does not, and the interval of (variant - placebo) excludes zero, it is due to the labels of the items the variant lost. The level-2 results are reported next to the leaf results, because that is the level the release mixture affects most.",
+    "criterion": "The conclusion is robust to the taxonomy releases if, for the leaf level and the groups of the primary family (LT and NC, within-group ranking), (real - shuffle) and (real - K-means) keep the sign they have under the main taxonomy. If a sign changes, the placebo decides the reading: when the placebo changes it too, the change is a coverage effect; when it does not, and the interval of (variant - placebo) excludes zero, it is due to the labels of the items the variant lost. The level-2 results are reported next to the leaf results, because that is the level the release mixture affects most.",
     "test_opening": "The variant and its placebos are scored in the same single opening of the test split as the main taxonomy: the test step refuses to open the split if any of them has no selection."
   },
   "selection": {
@@ -171,7 +207,7 @@
     "objective": {
       "metric": "recall",
       "k": 20,
-      "group": "long_tail_1_10"
+      "group": "long_tail_1_10_within"
     },
     "per": [
       "dataset",
@@ -191,8 +227,8 @@
         "real-kmeans"
       ],
       "groups": [
-        "long_tail_1_10",
-        "near_cold_1_5"
+        "long_tail_1_10_within",
+        "near_cold_1_5_within"
       ],
       "source": "leaf",
       "arm": "additive"
@@ -202,14 +238,29 @@
         "video-games": "main replication (unseen – no prior and no test opening on this dataset before the freeze)",
         "arts-crafts-and-sewing": "secondary replication (already used, test included, in an earlier study of the group)"
       },
-      "criterion": "same sign as Amazon-Book for real-shuffle and real-kmeans; D11 >= taxonomy on LT",
+      "criterion": "same sign as Amazon-Book for real-shuffle and real-kmeans; D11 >= taxonomy on the primary endpoint (LT Recall@20 within the long tail)",
       "adjustment": "outside the Holm correction of the primary family; reported per dataset"
     },
+    "secondary_groups": [
+      "long_tail_1_10_within",
+      "near_cold_1_5_within",
+      "long_tail_1_10",
+      "near_cold_1_5",
+      "warm_gt10",
+      "overall"
+    ],
     "test": "paired per-user sign-flip (user value = mean over the seeds), Holm over the primary family",
     "permutations": 10000,
     "bootstrap": 10000,
     "confidence": 0.95,
     "practical_threshold_relative": 0.02,
     "random_seed": 2026
+  },
+  "companion_confirmation": {
+    "dataset": "amazon-book",
+    "status": "optional; runs only if the companion study has opened its own sealed test, under its own protocol",
+    "what": "the configurations already selected and tested here (main taxonomy, every threshold, and the base models) are scored once on the held-out rows of the companion study (its sealed test), with the same evaluator: train, selection half and assessment half removed from the candidates",
+    "analysis": "the primary family (same contrasts, groups, arm, level, model, threshold and statistics), reported apart as a confirmation; it never changes a selection, a test result or a conclusion level of this study",
+    "check": "the file must match configs/datasets.json -> amazon-book.companion.held_out_sha256"
   }
 }

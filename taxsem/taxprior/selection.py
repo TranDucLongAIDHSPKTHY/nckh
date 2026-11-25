@@ -1,7 +1,8 @@
 """Configuration selection rule (declared in advance, validation only).
 
 For each (dataset, model, seed, arm, level, source): candidates = every w of the grid, including w = 0 (the base model).
-Choose the w with the largest objective (LT Recall@20) among the w whose overall Recall@20 is >= threshold × the base
+Choose the w with the largest objective (configs/experiment.json → selection.objective: LT Recall@20 ranked within the
+long tail, the primary endpoint) among the w whose overall Recall@20 is >= threshold × the base
 model's value (main threshold 99.5%; sensitivity 98% and 95%). Ties go to the smaller w. w = 0 always qualifies, so a
 choice always exists.
 """

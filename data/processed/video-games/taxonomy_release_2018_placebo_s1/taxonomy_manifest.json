@@ -3,12 +3,12 @@
   "threshold": 10,
   "catalog_items": 16882,
   "valid_items": 16718,
-  "valid_train_items": 16712,
+  "valid_train_items": 16716,
   "coverage_percent": 99.0286,
-  "train_items": 16875,
-  "coverage_train_percent": 99.0341,
+  "train_items": 16880,
+  "coverage_train_percent": 99.0284,
   "levels": {
-    "leaf": 240,
+    "leaf": 241,
     "level2": 19,
     "root": 1
   },
@@ -41,15 +41,15 @@
   "seed": 1,
   "removed_items": 91,
   "removed_by_popularity": {
-    "0": 1,
-    "1-5": 39,
-    "6-10": 26,
+    "0": 0,
+    "1-5": 41,
+    "6-10": 25,
     ">=11": 25
   },
   "lost_by_popularity_in_variant": {
-    "0": 1,
-    "1-5": 39,
-    "6-10": 26,
+    "0": 0,
+    "1-5": 41,
+    "6-10": 25,
     ">=11": 25
   },
   "matching": "level-2 group of the main taxonomy x popularity stratum of the train degree",
@@ -69,23 +69,23 @@
     "items_valid_in_both": 16718,
     "items_valid_only_main": 91,
     "items_valid_only_variant": 0,
-    "same_leaf_name_percent_of_both": 99.9462,
+    "same_leaf_name_percent_of_both": 100.0,
     "same_level2_name_percent_of_both": 100.0
   },
-  "item_paths_sha256": "184279706ec171cd6732e362d99a128538a243ae0b2ca722627c94f7ef096060",
-  "item_train_degree_sha256": "e0cddea2ecddb872fef7c9f3c2dbb9db3e7bbf33f1bc79eeaef9832af9695be1",
+  "item_paths_sha256": "30eb2554f5066d72016420189e342e7b90a8142e1df60e8d0603b5041f47952d",
+  "item_train_degree_sha256": "ec7f4463a19ebaa7235ca93c37baf84bd188e5829839629fc0c9b744b03601fa",
   "split_sha256": {
-    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
-    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
-    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
+    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
+    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
   },
   "files_sha256": {
-    "item_leaf.npy": "e279187b2a4792f61c15fba34256ef4c36993045d106fa86854b93917c6c49f5",
-    "item_level2.npy": "94e2db906918c5348ce6fa5facb4b6641859b0e30dd79dd9f8c8e71c5f67f7cd",
-    "item_root.npy": "7b7c177bd4eb688dd50d1ba2380275f29b13f06bf0f649efdc5c52c02f2a768f",
-    "valid.npy": "1aad6ac5654eb14250364070c4df159017e6b6b5061fbca4d796160c694d1cbd",
-    "status.npy": "ab3c7f28fc8385969206542131587e27faf25c2217225c2729967b09e2b4d2ac",
-    "leaf_to_level2.npy": "c1308a21d37f3f507c56c5fef7a78bdfd408e4c625067769adfabbc08f3d9fdc",
-    "names.json": "f584d4a40adc8e13b2d3328ac62025c3dc6a5c226b4ce0fb49e0df4fa274fa43"
+    "item_leaf.npy": "9e31d1fa9f659be1d25bf7ae2e2ded5dfd95907cccecd747f9291e90ba237d25",
+    "item_level2.npy": "35be78c077452672394ab2dc0e623b1d43fc3bf87722950d77408b23e2640503",
+    "item_root.npy": "596174f512a48f9f1e26643b760b521fbc932fc3ed347655aa317e8a9d2cfa55",
+    "valid.npy": "2c3b99de9ca989b6236290288e824631a68dfd6324e3858e8850d54ccf64d18d",
+    "status.npy": "3f4be9ca9e5468a154eb5975dc2f6b419e46c659a34764a347e014cf34f4ac06",
+    "leaf_to_level2.npy": "a951b6eefda2fba39532affcd9d3bff7a2f1ad1370a46f429c0ea4c2dc6ffe74",
+    "names.json": "3539d037f97c6b0ec055baf28b580df7edd50d39f0841c252876302b4d26f3f7"
   }
 }

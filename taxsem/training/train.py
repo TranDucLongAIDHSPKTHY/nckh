@@ -1,9 +1,9 @@
 """Train the base models (LightGCN, SimGCL – model classes copied from ID-GRec), select the checkpoint by overall
 Recall@20 on VALIDATION, and export the frozen vectors.
 
-    python -m taxsem.models.train --dataset amazon-book --model LightGCN --seed 42
-    python -m taxsem.models.train --dataset video-games --model SimGCL --seed 42 --set ssl_lambda=0.5 --tag tune
-    python -m taxsem.models.train ... --smoke 3        # 3-epoch trial run (marked smoke, never used for experiments)
+    python -m taxsem.training.train --dataset amazon-book --model LightGCN --seed 42
+    python -m taxsem.training.train --dataset video-games --model SimGCL --seed 42 --set ssl_lambda=0.5 --tag tune
+    python -m taxsem.training.train ... --smoke 3        # 3-epoch trial run (marked smoke, never used for experiments)
 
 The test split is not evaluated. Output: log/<Model>/<dataset>/<tag>/seed<seed>/
     training.log             log (time | level | module | message)
@@ -31,8 +31,8 @@ import torch
 from taxsem import common, runtime
 from taxsem.data.dataset import Dataset
 from taxsem.eval.evaluator import Evaluator
-from taxsem.models import backbones
-from taxsem.models.backbones import MODELS
+from taxsem.nn import backbones
+from taxsem.nn.backbones import MODELS
 from taxsem.protocol import freeze
 
 logger = logging.getLogger("taxsem")
@@ -80,12 +80,19 @@ class NegativeSampler:
         self.rng.bit_generator.state = state
 
 
+SHARED_SETTINGS = ("selection", "negative_sampling")       # keys of configs/_common.txt that are not model parameters
+MODEL_FILE_SETTINGS = ("tuning", "final_vector", "dataset_overrides")   # keys of configs/<Model>.txt that are not either
+
+
 def model_config(model_name, overrides, dataset=None):
-    """(what every model shares, the parameters of `model_name`): configs/_common.txt and configs/<model_name>.txt, with
-    the overrides of the dataset and then those given on the command line."""
-    config = common.load_model_common()
+    """(what every model shares, the parameters of `model_name`). The parameters are inherited: the training keys of
+    configs/_common.txt, then the keys of configs/<model_name>.txt, then the overrides of the dataset, then those given on
+    the command line."""
+    shared = common.load_model_common()
+    config = {k: shared[k] for k in SHARED_SETTINGS}
     spec = common.load_model_config(model_name)
-    params = {k: v for k, v in spec.items() if k not in ("tuning", "final_vector", "dataset_overrides")}
+    params = {k: v for k, v in shared.items() if k not in SHARED_SETTINGS}
+    params.update({k: v for k, v in spec.items() if k not in MODEL_FILE_SETTINGS})
     params.update(spec.get("dataset_overrides", {}).get(dataset, {}))
     for item in overrides or []:
         key, value = item.split("=", 1)
@@ -313,7 +320,7 @@ def main(argv=None):
     tag = "smoke" if args.smoke else args.tag
     overrides = list(args.set)
     if tag == "main":
-        from taxsem.models import tune
+        from taxsem.training import tune
         tuned = tune.chosen_value(args.dataset, args.model)
         if tuned is not None:
             name, value, tune_tag = tuned

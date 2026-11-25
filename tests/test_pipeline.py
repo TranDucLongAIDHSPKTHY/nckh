@@ -18,9 +18,9 @@ import torch
 from taxsem import common, runtime
 from taxsem.data import interactions, taxonomy
 from taxsem.eval.evaluator import Evaluator
-from taxsem.experiments import (analyze, build_controls, build_sensitivity_taxonomy, context, final_test, select_configs,
-                                sweep)
-from taxsem.models import train, tune
+from taxsem.experiments import (analyze, build_controls, build_sensitivity_taxonomy, companion_confirmation, context,
+                                final_test, select_configs, sweep)
+from taxsem.training import train, tune
 from taxsem.protocol import freeze, testlock
 
 DATASETS = ("syn-primary", "syn-replication")
@@ -86,6 +86,27 @@ def synthetic_dataset(directory, seed, split_cfg, threshold, variant=None):
     return degrees
 
 
+def held_out_file(path, directory, seed):
+    """A companion held-out file for a synthetic dataset: two unseen items per user (not in train, validation or test),
+    written as the companion study writes its sealed test."""
+    from taxsem.data.dataset import read_split
+    rng = np.random.default_rng(seed)
+    seen = set()
+    for split in ("train", "validation", "test"):
+        users, items = read_split(directory / "{}.txt".format(split))
+        seen.update(zip(users.tolist(), items.tolist()))
+    num_items = NUM_CATEGORIES * SUBS_PER_CATEGORY * ITEMS_PER_SUB
+    rows = []
+    for user in range(NUM_USERS):
+        free = [i for i in range(num_items) if (user, i) not in seen]
+        rows += [(user, int(i), "test") for i in sorted(rng.choice(free, size=2, replace=False))]
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(("user_id", "item_id", "split"))
+        writer.writerows(rows)
+    return common.sha256_file(path), len(rows)
+
+
 def workspace(tmp_path, monkeypatch):
     real_configs = common.CONFIG_DIR
     datasets = common.read_json(real_configs / "datasets.json")
@@ -126,6 +147,12 @@ def workspace(tmp_path, monkeypatch):
     for index, name in enumerate(DATASETS):
         synthetic_dataset(tmp_path / "data" / "processed" / name, 100 + index, datasets["split"], threshold=3,
                           variant=VARIANT if index == 0 else None)
+    # The first dataset has a companion held-out file, pinned in configs/datasets.json as on Amazon-Book.
+    digest, rows = held_out_file(tmp_path / "held_out.csv", tmp_path / "data" / "processed" / DATASETS[0], 7)
+    datasets["datasets"][DATASETS[0]] = {"companion": {"held_out_sha256": digest, "held_out_rows": rows}}
+    (configs / "datasets.json").write_text(json.dumps(datasets, indent=2), encoding="utf-8")
+    experiment["companion_confirmation"]["dataset"] = DATASETS[0]
+    (configs / "experiment.json").write_text(json.dumps(experiment, indent=2), encoding="utf-8")
     return experiment
 
 
@@ -239,6 +266,28 @@ def test_full_workflow(tmp_path, monkeypatch, device):
 
     assert analyze.main([]) == 0
 
+    # Companion confirmation (optional step): only with the pinned file, once, after this study's own test.
+    held_out = tmp_path / "held_out.csv"
+    opening = ["--companion-opening", "synthetic"]
+    with pytest.raises(SystemExit):
+        companion_confirmation.main(["--dataset", DATASETS[1], "--held-out", str(held_out), "--device", device] + opening)
+    wrong = tmp_path / "wrong.csv"
+    wrong.write_text(held_out.read_text(encoding="utf-8") + "0,1,test\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        companion_confirmation.main(["--held-out", str(wrong), "--device", device] + opening)
+    assert "companion_confirmation_{}".format(DATASETS[0]) not in common.read_json(results / "test_registry.json")
+    assert companion_confirmation.main(["--held-out", str(held_out), "--device", device] + opening) == 0
+    with pytest.raises(testlock.TestSplitLocked):          # scored once
+        companion_confirmation.main(["--held-out", str(held_out), "--device", device] + opening)
+    confirmation = results / DATASETS[0] / "companion_confirmation"
+    confirmed = read_csv(confirmation / "statistics_contrasts.csv")
+    assert len(confirmed) == 2 * len(experiment["statistics"]["primary_family"]["groups"])
+    assert all(float(r["p_holm"]) >= float(r["p"]) for r in confirmed)
+    scored = read_csv(confirmation / "test_metrics.csv")
+    assert {r["config"] for r in scored} == {r["config"] for r in read_csv(results / DATASETS[0] / "test_metrics.csv")}
+    assert common.read_json(confirmation / "manifest.json")["companion_opening"] == "synthetic"
+    assert scored[0]["R20_overall"] != read_csv(results / DATASETS[0] / "test_metrics.csv")[0]["R20_overall"]
+
     groups = experiment["statistics"]["primary_family"]["groups"]
     family = experiment["statistics"]["primary_family"]
     threshold = experiment["selection"]["primary_threshold"]
@@ -271,7 +320,7 @@ def test_full_workflow(tmp_path, monkeypatch, device):
                 # The stored per-user values average to the aggregated metric.
                 store = np.load(folder / "test_per_user" / "{}_seed{}.npz".format(model, seed))
                 for row in (r for r in test_rows if r["model"] == model and int(r["seed"]) == seed):
-                    for group in ("overall", "long_tail_1_10"):
+                    for group in ("overall", "long_tail_1_10", "long_tail_1_10_within", "near_cold_1_5_within"):
                         values = store["{}::{}::recall@20".format(row["config"], group)]
                         assert values.mean() == pytest.approx(float(row["R20_{}".format(group)]), abs=1e-9)
         # w = 0 in any arm reproduces the base model exactly.
@@ -311,7 +360,7 @@ def test_full_workflow(tmp_path, monkeypatch, device):
 
         secondary = read_csv(folder / "statistics_secondary.csv")
         assert len(secondary) == len(experiment["models"]) * len(analyze.secondary_cells()) * len(
-            analyze.SECONDARY_GROUPS)
+            experiment["statistics"]["secondary_groups"])
         for row in secondary:
             assert float(row["ci_low"]) <= float(row["difference"]) <= float(row["ci_high"])
             assert float(row["difference"]) == pytest.approx(float(row["value_a"]) - float(row["value_b"]), abs=1e-12)
@@ -391,7 +440,7 @@ def test_full_workflow(tmp_path, monkeypatch, device):
         else:
             assert row["reading"] == ("sign changed, not by the placebo: labels of the lost items"
                                       if int(row["beyond_coverage_excludes_zero"]) else "sign changed, unresolved")
-        assert int(row["in_criterion"]) == int(row["level"] == "leaf" and row["group"] in ("long_tail_1_10", "near_cold_1_5"))
+        assert int(row["in_criterion"]) == int(row["level"] == "leaf" and row["group"] in groups)
         assert row["variant"] == VARIANT and row["releases"] == "2018"
     for model in experiment["models"]:
         rows = [r for r in sensitivity if r["model"] == model]

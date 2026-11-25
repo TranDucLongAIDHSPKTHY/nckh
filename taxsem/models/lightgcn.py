@@ -1,7 +1,7 @@
 # Copied from ID-GRec (https://github.com/BlueGhostYi/ID-GRec, commit 85a2b15, Yi Zhang et al.) with the authors'
 # permission, for non-commercial research purposes (see NOTICE.md).
 # Changes: import paths; the Trainer class is removed (the original trainer selects the best epoch on the
-# test split; here training and checkpoint selection on validation are done by taxsem/models/train.py).
+# test split; here training and checkpoint selection on validation are done by taxsem/training/train.py).
 """
 PyTorch Implementation of LightGCN
 LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation  He et al. SIGIR'20
@@ -9,8 +9,8 @@ LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation 
 
 import torch
 from torch import nn
-import taxsem.models.losses as losses
-import taxsem.models.graph as graph
+import taxsem.nn.losses as losses
+import taxsem.nn.graph as graph
 
 
 class LightGCN(nn.Module):

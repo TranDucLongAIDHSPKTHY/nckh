@@ -26,7 +26,7 @@ from taxsem import common, runtime
 from taxsem.data.dataset import Dataset
 from taxsem.eval.evaluator import Evaluator, flat_row
 from taxsem.experiments.context import LEVELS, Context, result_path, sensitivity_views
-from taxsem.prior import selection
+from taxsem.taxprior import selection
 from taxsem.protocol import freeze
 
 logger = logging.getLogger("taxsem")

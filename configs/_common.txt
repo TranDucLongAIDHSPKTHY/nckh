@@ -1,4 +1,15 @@
-# What every model shares (the parameters of each model are in configs/<Model>.txt; the seeds are in
-# configs/experiment.json). Same `key = value` format.
+# What every model shares, written once (the seeds are in configs/experiment.json). Same `key = value` format.
+# The training keys below are the conventions of the reference backbone of the companion study (K = 3, d = 64, Adam,
+# lr 0.001, L2 0.0001, batch 2048, validation every epoch, early stopping with patience 20, epoch cap 1000): every model
+# inherits them, and a model file (configs/<Model>.txt) states only its own keys. A model may override a shared key only
+# on purpose; tests/test_config_path.py checks that none does.
 selection = {"metric": "recall", "k": 20, "group": "overall"}
 negative_sampling = "uniform over the whole catalogue, excluding the user's train positives; one negative per train positive pair per epoch"
+embedding_size = 64
+layers = 3
+learning_rate = 0.001
+reg_lambda = 0.0001
+batch_size = 2048
+max_epochs = 1000
+eval_interval = 1
+patience = 20

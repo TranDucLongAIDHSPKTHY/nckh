@@ -1,21 +1,21 @@
 {
   "dataset": "video-games",
   "rows": {
-    "train": 324979,
-    "validation": 43730,
-    "test": 85172
+    "train": 319634,
+    "validation": 56560,
+    "test": 77687
   },
   "items": 16882,
   "users": 50626,
   "interaction": "implicit feedback: 1 = an interaction (review/purchase); ratings are not used",
   "split_sha256": {
-    "train": "0cd3c9d10ffc1f620a3442e36339880e687ae9a6e4e0949c710eaefafd1f28f8",
-    "validation": "b52f0cb653e7f6cb24e8149252fb23874bca8a41717262bce29bc52ca0836338",
-    "test": "c91f1d146377f89911d4f830623bf7f6c51232a7f69d584ff4e22f2dce7df9f3"
+    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
+    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
+    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
   },
   "files_sha256": {
-    "interactions.csv.gz": "f10bf138e8a01a65217668d1479e5d687c34902656a36c907032fd8d88d78471",
-    "items.csv": "185a5c4c3848cc92f79ebe129fd1e2634f2680c428b15f98008bbfdaa2688b22",
-    "users.csv": "faf770d4ac9302f13c9f1e49b88e63213f00027fe1d18c995b64304ebe5a9a6d"
+    "interactions.csv.gz": "bd0eb25e431cab339608bb58b90ce25d3a65184499f8a49e29d83ce594111c15",
+    "items.csv": "b443254215dc029c20260fbd11be9a9d0b23786f6533aafdca1949aa83ee682c",
+    "users.csv": "3588b7a866956f539caf4d71abc9f5ae64e03aac48123f3edf38194584323473"
   }
 }
