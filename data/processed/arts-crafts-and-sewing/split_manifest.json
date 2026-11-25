@@ -1,7 +1,7 @@
 {
   "dataset": "arts-crafts-and-sewing",
   "algorithm": "per-user-numpy-70-10-20",
-  "seed": 2026,
+  "seed": 42,
   "ratios": {
     "train": 0.7,
     "validation": 0.1,
@@ -30,14 +30,13 @@
     "train": 277124,
     "validation": 49108,
     "test": 66703,
-    "items_without_train": 17,
+    "items_without_train": 13,
     "users_without_validation": 0
   },
-  "evaluation_split": "standard",
   "split_sha256": {
-    "train": "348e8eb37f47b9ec0ce01f76112f3076c1c2fa6e9af35058cd4300f3cc96a471",
-    "validation": "f841e580fb5350542b48ecdcb510d46b9eb5f8ab4c91fe144f88082d982ade8c",
-    "test": "36c1e3ee3a588d6e49e2975a7360b6f51d725db44ff66aa5d33c89be9defed0f"
+    "train": "4de82267141b6de03b60a4acee0f7d9f675dd8f1225c9a5f4ae94efe76437b45",
+    "validation": "b1659e6150e524e61b7d490c45db4b52c207d09e4b25eedf5c30a95fdfc5cccd",
+    "test": "4dd650701fc79d440b71e21dc1d52204309ec771b83c0398256957e6096f9675"
   },
   "id_lists_sha256": {
     "user": "bcbb0ec048527eca1438d45beb5b839fed017ab1e23844985579476e79d3fce4",

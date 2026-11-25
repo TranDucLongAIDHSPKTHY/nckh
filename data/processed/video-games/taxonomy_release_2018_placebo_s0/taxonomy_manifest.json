@@ -3,18 +3,18 @@
   "threshold": 10,
   "catalog_items": 16882,
   "valid_items": 16718,
-  "valid_train_items": 16716,
+  "valid_train_items": 16712,
   "coverage_percent": 99.0286,
-  "train_items": 16880,
-  "coverage_train_percent": 99.0284,
+  "train_items": 16876,
+  "coverage_train_percent": 99.0282,
   "levels": {
     "leaf": 241,
     "level2": 19,
     "root": 1
   },
   "status_counts": {
-    "retained": 15224,
-    "promoted": 1494,
+    "retained": 15228,
+    "promoted": 1490,
     "invalid_root_only": 62,
     "invalid_no_supported_ancestor": 11,
     "metadata_missing": 91,
@@ -42,15 +42,15 @@
   "removed_items": 91,
   "removed_by_popularity": {
     "0": 0,
-    "1-5": 41,
+    "1-5": 43,
     "6-10": 25,
-    ">=11": 25
+    ">=11": 23
   },
   "lost_by_popularity_in_variant": {
     "0": 0,
-    "1-5": 41,
+    "1-5": 43,
     "6-10": 25,
-    ">=11": 25
+    ">=11": 23
   },
   "matching": "level-2 group of the main taxonomy x popularity stratum of the train degree",
   "rule": {
@@ -72,19 +72,19 @@
     "same_leaf_name_percent_of_both": 100.0,
     "same_level2_name_percent_of_both": 100.0
   },
-  "item_paths_sha256": "eaa19c291335c53e916fe6e424499a891b9ed63ec2741e417126e5b0634e94a3",
-  "item_train_degree_sha256": "ec7f4463a19ebaa7235ca93c37baf84bd188e5829839629fc0c9b744b03601fa",
+  "item_paths_sha256": "9ef96028ab16fe5dc7a631f2dc54482832a2ddd943dd320c5ad41b5aff7516d7",
+  "item_train_degree_sha256": "4920d8bd1211945573b7856539d6e1ee71c0d659dbacf8bd1837bd5e5e31e325",
   "split_sha256": {
-    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
-    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
-    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
+    "train": "c8a77c12b5b63faec09e536893900b7aa1ec9cb38de7b21c993f17e1f5097217",
+    "validation": "cff178ac38b058e2b0cc5103434dce246e28d80e094346fa7d2ea8131bc61bd0",
+    "test": "cead349ef0d1a9aed37e23adc73c71dcce6c1e2f9eb67b568e27803734319a82"
   },
   "files_sha256": {
-    "item_leaf.npy": "44755869bb2da40c2c14f85b554e9a89be807b501475e156bf98380f89fc2dd1",
-    "item_level2.npy": "fc7632572dfaf9700168c50ed7d74ecdcf9d321b41b6ac8ee6ba36bfe52ea502",
-    "item_root.npy": "2753f61dd65c310c83d19c470fcc2829d344f607f117594cbd4e0c0be5ab9866",
-    "valid.npy": "20260982af689be3a009743378cefc01fa204c8c57860a95010153d3d9c8a642",
-    "status.npy": "8490224d44469ae7040f08b0e2e8e1ea252e176d83d08cee1ac7d79cb7a7e42b",
+    "item_leaf.npy": "790c418251a6f727a50b63292296ee5f4376b8d0f8b5463a08a7174bbf1e4ace",
+    "item_level2.npy": "fc426a8aa97469e738d1c5b282ac2264360739c96a3e4398cd0469a431542fe5",
+    "item_root.npy": "04b9b349a43bc145d0199545b0d9c91ce1dc30dde6676beee63d386a860ddb78",
+    "valid.npy": "2b23a3c5ff5e560df47d80fc38999c7b75e744e685fce511e78fc728c14e892e",
+    "status.npy": "e70ce3cd8e181a86f84ea711e50f86b8c668e57822538dfbd295357619cc7c7b",
     "leaf_to_level2.npy": "a951b6eefda2fba39532affcd9d3bff7a2f1ad1370a46f429c0ea4c2dc6ffe74",
     "names.json": "3539d037f97c6b0ec055baf28b580df7edd50d39f0841c252876302b4d26f3f7"
   }

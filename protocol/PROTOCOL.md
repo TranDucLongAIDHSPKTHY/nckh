@@ -8,13 +8,12 @@ again from scratch after the freeze, so every run kept for the study was trained
 are in section 13. Stage base was frozen a third time on 23/11/2026, after one run had finished and another had trained 460
 epochs, to fix the code that restores an interrupted run (section 13). Every result that existed was then deleted and
 the whole workflow was started again from scratch (both stages frozen again; stage base unchanged by this last freeze), so
-every run kept for the study was trained from the first epoch under the final stage base. On 25/11/2026 the study was
-aligned with a companion study (section 14), before any result of the sweep or the test: the split of every dataset,
-the Amazon-Book test split (the assessment half of the validation users, so that the companion study's sealed test is
-never used), the primary endpoint (LT Recall@20 ranked within the long tail), the training budget (the same for every
-model), the code layout (only models in `taxsem/models/`; the method is TaxPrior, `taxsem/taxprior/`) and an optional
-confirmation step (section 10). Every run was deleted and the whole workflow started again from scratch under the new
-freeze (section 13). The hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
+every run kept for the study was trained from the first epoch under the final stage base. On 25/11/2026, before any
+result of the sweep or the test, the study took over some conventions of a companion study (section 14): its split
+algorithm (with this study's own seed, 42, so the splits differ and every test split is this study's own), the primary
+endpoint (LT Recall@20 ranked within the long tail), and one training budget for every model; the code layout was
+changed too (only models in `taxsem/models/`; the method is TaxPrior, `taxsem/taxprior/`). Every run was deleted and the
+whole workflow started again from scratch under the new freeze (section 13). The hashes are in `protocol/FROZEN_base.json` and `protocol/FROZEN_full.json`.
 The freeze commands:
 
 - Stage base (data and base models, required before training):
@@ -33,7 +32,6 @@ freezes is kept in `protocol/FROZEN_<stage>.json`.
 | The test split is opened once | Only `taxsem.experiments.final_test` can open it, and only after the full-stage freeze. Every opening is recorded in `results/test_registry.json`; reopening requires a recorded reason |
 | The protocol is fixed before any result | Two-stage freeze with SHA-256 hashes. Training, sweep and test check it before running |
 | One "unseen" dataset for replication | No prior is explored on Video Games before the freeze |
-| The sealed test of the companion study stays sealed | On Amazon-Book the held-out 20% of the shared split is never written, trained on or evaluated; this study's test split is the assessment half of the validation users (sections 2, 10, 14) |
 | Base models do not use the same default parameters on every dataset | SimGCL sweeps ssl_lambda on validation (section 5) |
 | Every file has a hash, every step has a manifest | `split_manifest.json`, `taxonomy_manifest.json`, `table_manifest.json`, `run_manifest.json`, `controls_manifest.json`, `test_manifest.json` |
 
@@ -53,30 +51,15 @@ freezes is kept in `protocol/FROZEN_<stage>.json`.
 ## 2. Data and split (fixed after the first build)
 
 - Each dataset is filtered by iterative k-core at its own level: **Amazon-Book 10-core; Video Games and Arts-Crafts-Sewing
-  5-core**. It is then split **70/10/20 per user**, seed 2026, with the split of the companion study (section 14), so
-  that both studies share the same Amazon-Book split.
+  5-core**. It is then split **70/10/20 per user**, seed 42, with the split algorithm of the companion study (section 14).
+  The seed is this study's own, so the splits of the two studies differ and every test split is this study's own.
   - Users with fewer than 3 interactions are dropped (none after the k-core filter); users and items are then numbered in
     ascending order of their original ids (string sort).
-  - Each user has its own generator `numpy.random.default_rng([2026, user])`, which permutes the user's items (ascending
+  - Each user has its own generator `numpy.random.default_rng([42, user])`, which permutes the user's items (ascending
     ids): the first max(1, ⌊0.2 n⌋) positions are test, the next max(1, ⌊0.1 n⌋) validation, the rest train. A change of
     one user never moves the split of another, and every user has at least one validation and one test interaction.
   - Implementation: `taxsem/data/interactions.py`; NumPy 1.26.4 (NumPy does not promise the same generator streams across
     versions, so the split manifests record the hashes).
-- **Amazon-Book: the held-out part and the validation halves.**
-  - The train and validation rows built here are checked against the companion contract: they must be byte-identical to
-    its `interactions.csv` (pinned SHA-256 `9a9ff19f…` in `configs/datasets.json`; the build stops otherwise). Checked on
-    25/11/2026: identical, and the user and item numbering is identical too.
-  - The held-out 20% (576,977 rows) is the sealed test of the companion study. It is **not written** here: it is neither
-    trained on nor evaluated. Its rows stay ordinary unseen candidates, as in the companion study's own validation.
-  - The validation users are split once, with the rule and seed of the companion study's pilot (sorted users permuted by
-    `numpy.random.default_rng(2026)`, first half = selection): the **selection half** (26,321 users) is `validation.txt`
-    here (early stopping, checkpoint, choice of w); the **assessment half** (26,322 users) is `test.txt`, the test split of
-    this study, opened once (section 10).
-  - So, on Amazon-Book, "validation" means the selection half and "test" the assessment half. The candidates of the test
-    split exclude the user's train rows only (the user has no row in the selection half), as in the companion study's
-    validation.
-- **Video Games and Arts-Crafts-Sewing** are not used by the companion study. They are split with the same algorithm and
-  keep the usual roles (validation 10%, test 20%).
 - Interactions are implicit feedback: an interaction is a positive (1). Amazon ratings are not used.
 - Readable tables are in `data/processed/<dataset>/table/` (`taxsem/data/export.py`):
   - `interactions.csv.gz`: user_id, item_id, interaction, split, leaf_id, leaf, level2_id, level2;
@@ -91,27 +74,25 @@ freezes is kept in `protocol/FROZEN_<stage>.json`.
   - After duplicate pairs are removed, some users and items fall below 5 interactions. The filter runs 9 rounds and keeps
     453,881 of 473,427 pairs.
   - Every user has at least one validation and one test interaction.
-  - 2 items have no train interaction. They are out of scope and still ranked; the cold_0 group is only reported.
+  - 6 items have no train interaction. They are out of scope and still ranked; the cold_0 group is only reported.
 - **Video Games 10-core** (`data/processed/video-games-10core`, role `explanation_only`): kept to explain the 5-core
-  choice. At 10-core only 5,942 users, 3,793 items and 103,778 interactions remain, and the NC group has only 66 items.
+  choice. At 10-core only 5,942 users, 3,793 items and 103,778 interactions remain, and the NC group has only 52 items.
   This copy is not used in experiments.
 - **Arts-Crafts-Sewing**: the 2018 5-core file of Amazon Review Data (`Arts_Crafts_and_Sewing_5.json.gz`), re-filtered by
   iterative 5-core. The filter runs 10 rounds and keeps 392,935 of 440,318 pairs.
   - Every user has at least one validation and one test interaction.
-  - 17 items have no train interaction; they are out of scope.
+  - 13 items have no train interaction; they are out of scope.
 
-| | Users | Items | Interactions | Train / Validation / Test (rows used here) | Items with 0 train |
+| | Users | Items | Interactions | Train / Validation / Test | Items with 0 train |
 |---|---|---|---|---|---|
-| Amazon-Book (10-core) | 52,643 | 91,599 | 2,984,108 | 2,129,799 / 139,313 (selection half) / 138,019 (assessment half); 576,977 held-out rows not used | 0 |
-| Video Games (5-core) | 50,626 | 16,882 | 453,881 | 319,634 / 56,560 / 77,687 | 2 |
-| Arts-Crafts-Sewing (5-core) | 45,346 | 21,050 | 392,935 | 277,124 / 49,108 / 66,703 | 17 |
+| Amazon-Book (10-core) | 52,643 | 91,599 | 2,984,108 | 2,129,799 / 277,332 / 576,977 | 0 |
+| Video Games (5-core) | 50,626 | 16,882 | 453,881 | 319,634 / 56,560 / 77,687 | 6 |
+| Arts-Crafts-Sewing (5-core) | 45,346 | 21,050 | 392,935 | 277,124 / 49,108 / 66,703 | 13 |
 | *Video Games 10-core (explanation only)* | *5,942* | *3,793* | *103,778* | *76,253 / 8,635 / 18,890* | *0* |
 
 Roles of the three datasets:
 - **Amazon-Book is the primary dataset.** The primary test family of section 11 is on this dataset.
-  - Its test split (the assessment half) has never been evaluated, here or in the companion study (whose Amazon-Book runs
-    had not started on 25/11/2026). The companion study will use the same half to judge its pilot; its decision rule is
-    fixed in numbers in advance, so results seen here cannot move it.
+  - The split is rebuilt from scratch (seed 42), so its test part has never been seen.
   - However, the hypotheses about the vector norm (D11) were formed during an earlier exploration on the validation part
     of another Amazon-Book split. Reports must say so.
   - Its taxonomy is by book genre.
@@ -198,8 +179,8 @@ Roles of the three datasets:
       if those files were added. The labels are therefore not recoverable under this protocol, and the variant keeps them
       removed.
     - The loss is not random: 14,135 of the 17,930 are in "Literature & Fiction" (36.6% of that group) and "Gay & Lesbian"
-      loses 668 of 671. It is also larger exactly where the primary metric is: 24.4% of the labelled LT items (7,218 of
-      29,629) and 23.8% of the labelled NC items (415 of 1,746) lose their label, against 17.9% of the Warm items (counts
+      loses 668 of 671. It is also larger exactly where the primary metric is: 24.4% of the labelled LT items (7,240 of
+      29,644) and 25.0% of the labelled NC items (432 of 1,729) lose their label, against 17.9% of the Warm items (counts
       with the train degrees of the split of 25/11/2026).
     - On the 71,584 items labelled by both taxonomies, 97.8% of the leaf names and 99.0% of the level-2 names are the same.
       On Amazon-Book the variant is therefore mostly **the main taxonomy with those items removed**, not a different tree;
@@ -214,28 +195,26 @@ Roles of the three datasets:
     - placebo − main is the effect of the lost coverage alone (same trees, fewer labels);
     - variant − placebo is the effect beyond it: which items lost their labels, and the change of tree.
   - Reading rule, declared in advance (`configs/experiment.json` → `taxonomy_sensitivity.criterion`): the conclusion is
-    robust to the taxonomy releases if, for the leaf level and the groups LT and NC, (real − shuffle) and (real − K-means)
-    keep the sign they have under the main taxonomy. If a sign changes: when the placebo changes it too, the change is a
+    robust to the taxonomy releases if, for the leaf level and the groups LT and NC (ranked within the group, section 9),
+    (real − shuffle) and (real − K-means) keep the sign they have under the main taxonomy. If a sign changes: when the placebo changes it too, the change is a
     coverage effect; when it does not and the interval of (variant − placebo) excludes zero, it is due to the labels of the
     items the variant lost; otherwise it is unresolved. The level-2 results are reported next to the leaf results.
 
 ## 4. Item groups (by number of TRAIN interactions)
 
 - NC (Near-Cold): 1–5 interactions; LT (Long-Tail): 1–10 interactions, so NC is a subset of LT; Wm (Warm): more than 10.
-- Amazon-Book has no item with 0 train interactions. Video Games has 2 such items and Arts-Crafts-Sewing 17 (group
+- Amazon-Book has no item with 0 train interactions. Video Games has 6 such items and Arts-Crafts-Sewing 13 (group
   cold_0, out of scope, only reported).
-- On Amazon-Book the groups are those of the companion study (its near-cold group = NC; its near-cold and mid-tail groups
-  together = LT; its warm group = Wm).
 
 | | NC | LT | Wm |
 |---|---|---|---|
-| Amazon-Book | 1,793 | 30,360 | 61,239 |
-| Video Games (5-core) | 4,989 | 9,594 | 7,286 |
-| Arts-Crafts-Sewing (5-core) | 8,121 | 14,437 | 6,596 |
-| *Video Games 10-core* | *66* | *1,269* | *2,524* |
+| Amazon-Book | 1,785 | 30,352 | 61,247 |
+| Video Games (5-core) | 4,926 | 9,579 | 7,297 |
+| Arts-Crafts-Sewing (5-core) | 8,217 | 14,419 | 6,618 |
+| *Video Games 10-core* | *52* | *1,291* | *2,502* |
 
-- Users with a target on the Amazon-Book test split (assessment half): 10,559 with an LT target and 1,527 with an NC
-  target (counted from train degrees and the validation rows only).
+- Users with a target on the Amazon-Book test split: 30,881 with an LT target and 5,783 with an NC target (counted from
+  the split files and the train degrees; no model is evaluated).
 
 ## 5. Base models
 
@@ -253,8 +232,7 @@ Roles of the three datasets:
   companion study, section 14):
   - Adam, learning rate 0.001, reg 1e-4, 64 dimensions, 3 layers, batch size 2048;
   - negatives sampled uniformly over the whole catalogue, train positives excluded;
-  - validation after every epoch; checkpoint selected by overall Recall@20 on validation (on Amazon-Book: the selection
-    half of the validation users, section 2);
+  - validation after every epoch; checkpoint selected by overall Recall@20 on validation;
   - at most 1000 epochs; stopped after 20 epochs without improvement.
   - The number of runs that hit the epoch cap is reported with every table.
 - SimGCL: ε 0.05, τ 0.2.
@@ -335,9 +313,10 @@ Prototypes are always computed on the vectors of the base checkpoint.
     catalogue, LT Recall@20 of LightGCN on Amazon-Book is about 0.005 and NC Recall@20 about 0.0006, because LT items
     almost never reach the top 20 of 91,599 items. The minimum detectable effect, estimated from a null contrast (one
     shuffled taxonomy against the mean of two others, so no real-taxonomy arm was scored) on the validation part of the
-    two finished checkpoints of the previous split, was 6–15% relative for LT and 50–270% for NC on the evaluation sizes
-    of section 2, against the practical threshold of 2%. Within the group the base values are about 0.11 (LT) and 0.38
-    (NC) and the same check gives 1.5–3.6%. The research questions, the groups and the contrasts are unchanged; only the
+    two finished checkpoints of the previous split, scaled to the Amazon-Book test sizes of section 4 (30,881 users with
+    an LT target and 5,783 with an NC target), was about 3.5–8.5% relative for LT and 25–140% for NC, against the
+    practical threshold of 2%. Within the group the base values are about 0.11 (LT) and 0.38 (NC) and the same check gives
+    about 0.9–1.8% (LT) and 0.8–1.9% (NC). The research questions, the groups and the contrasts are unchanged; only the
     measurement of "the ranking of LT items" (RQ1) is.
 - Full-catalogue removals: validation removes train positives; test removes train and validation positives. The same
   removals apply within a group.
@@ -350,21 +329,12 @@ Prototypes are always computed on the vectors of the base checkpoint.
 ## 10. Test opening
 
 - Opened once per dataset, scoring the base models and every selected configuration at every threshold.
-- On Amazon-Book the test split of this study is the assessment half of the validation users of the shared split
-  (section 2). The held-out part of the shared split (the sealed test of the companion study) is not part of it.
 - Command: `python -m taxsem.experiments.final_test --dataset <dataset>`.
 - Before the test is opened for a dataset, its sweep and selection steps must be finished.
 - The taxonomy sensitivity variant and its placebos (section 3) are scored in the same single opening, from their own
   selection files. The test step refuses to open the split, and records nothing, if one of those selections is missing:
   they could not be added to a split that is opened once. The hash recorded in `results/test_registry.json` is then the
   hash of the hashes of all the selection files.
-- **Companion confirmation (optional, declared in advance).** Only if the companion study has opened its own sealed test
-  under its own protocol, and only after this study's Amazon-Book test: the configurations already selected and tested
-  here (main taxonomy, every threshold, base models) are scored once more on the companion study's held-out rows
-  (`python -m taxsem.experiments.companion_confirmation`; the file must match the pinned SHA-256 and row count). The
-  candidates exclude the train rows and both validation halves (the companion study's train and validation). The primary
-  family is computed on it with its own Holm correction and reported apart, as a confirmation on the shared test rows; it
-  changes no selection, no test result and no conclusion level of this study. It is not part of `scripts/run_all.sh`.
 
 ## 11. Statistical analysis
 
@@ -415,7 +385,6 @@ Prototypes are always computed on the vectors of the base checkpoint.
 | 5. Selection | `python -m taxsem.experiments.select_configs` (+ `--sensitivity`) | `results/<dataset>/selection.csv` (+ `.sha256`, `.log`); the same in `sensitivity_<view>/` |
 | 6. Test | `python -m taxsem.experiments.final_test --dataset <dataset>` | `results/<dataset>/test_metrics.csv`, `test_per_user/`, `test_manifest.json`, `test.log`; `results/test_registry.json`; `test_metrics.csv` and `test_per_user/` also in `sensitivity_<view>/` (same opening) |
 | 7. Statistics | `python -m taxsem.experiments.analyze` | `results/<dataset>/statistics_contrasts.csv`, `statistics_secondary.csv`, `statistics_descriptive.csv`, `statistics_sensitivity.csv`, `statistics.log`; `sensitivity_<view>/statistics_descriptive.csv`; `results/statistics_replication.csv` |
-| 8. Companion confirmation (optional, section 10) | `python -m taxsem.experiments.companion_confirmation --held-out … --companion-opening …` | `results/amazon-book/companion_confirmation/`: `test_metrics.csv`, `test_per_user/`, `statistics_contrasts.csv`, `manifest.json`, `confirmation.log` |
 
 All steps can be chained with `bash scripts/run_all.sh` (it stops unless both stages are frozen; `DRY_RUN=1` prints the
 commands only). Every step that uses PyTorch takes `--device auto` by default: the GPU when available, otherwise the CPU.
@@ -463,26 +432,25 @@ metadata (default `data/raw/<dataset>/` and `data/raw/<dataset>/metadata/`), of 
 | 21/11/2026 | Locations of every file moved to `config_path/config_path.py` (raw datasets and metadata, log, results; environment variables to relocate them) and removed from `configs/datasets.json`; `configs/models.json` split into one file per model, `configs/LightGCN.txt`, `configs/SimGCL.txt`, plus `configs/_common.txt`; `scripts/run_all.sh` no longer writes `log/` and `results/` in the script. Stages base and full re-frozen. No value changes: the parameters of both models, the raw and metadata files and every built file are identical (checked), and a test pins the effective parameters | The configuration had one fixed layout; the locations are needed in one place so that the data, logs and results can live elsewhere without editing code. Made after the first 10 epochs of one run (LightGCN, Amazon-Book, seed 42), which was stopped, deleted and started again from scratch after the freeze | Project supervisor (21/11/2026) |
 | 23/11/2026 | `taxsem/training/train.py` (then `taxsem/models/train.py`): the two generator states read from `last_model.pt` are moved to the CPU before they are restored (two lines, restore branch only; a test of the resume path added). Stages base and full re-frozen. No parameter, model, data or rule changed | The restart of an interrupted run failed with `TypeError: RNG state must be a torch.ByteTensor`, before any epoch: the checkpoint is loaded onto the GPU and the generator setters need CPU tensors. No result was affected. Every result that existed (one finished run and one run at epoch 495, both started before this change) was deleted and the whole workflow was started again from scratch, so that every run has one base hash and none is resumed | Project supervisor (23/11/2026) |
 | 25/11/2026 | Alignment with a companion study (section 14). (1) Split: the split of the companion study for every dataset (seed 2026, one generator per user, held-out parts floored, ids by original id), rebuilt from the same raw files; on Amazon-Book the train and validation rows are checked byte for byte against the companion contract. (2) Amazon-Book test split: the held-out 20% (the companion study's sealed test) is not written; the validation users are split into a selection half (validation) and an assessment half (the test split of this study). (3) Primary endpoint: LT Recall@20 ranked within the long tail (and NC within the near-cold group) for the primary family, the selection objective, the replication criterion and the sensitivity criterion; the whole-catalogue metrics become secondary outcomes (section 9). (4) Training budget written once (`configs/_common.txt`) and the same for both models and every dataset: batch 2048, validation every epoch, patience 20, cap 1000 (before: LightGCN batch 1024 except Amazon-Book, validation every 10 epochs, patience 10 evaluations; SimGCL cap 200). (5) Code layout: only models in `taxsem/models/`; `taxsem/nn/` (graph, losses, model building), `taxsem/training/` (train, tune); the method is named TaxPrior (`taxsem/taxprior/`, before `taxsem/prior/`); the freeze covers the new folders. (6) Optional companion confirmation (section 10, `taxsem/experiments/companion_confirmation.py`). The research questions, groups, arms, sources, controls, weight grid, thresholds and statistical tests are unchanged. Stages base and full re-frozen | The results may be referred to by the companion study, and refer to it, if the study is written up; this needs the same split and endpoint, and the companion study's sealed test must stay sealed. The endpoint change also has a reason of its own: a blind check (null contrasts between shuffled taxonomies only, no real-taxonomy arm scored) showed that a 2% difference cannot be detected with the whole-catalogue metric (section 9). Decided before any sweep or test result. Every run that existed (two finished LightGCN Amazon-Book runs and one at epoch 147, all on the previous split) was deleted and the whole workflow was started again from scratch | Project supervisor (25/11/2026) |
+| 25/11/2026 (later the same day) | The split is made independent of the companion study: the same algorithm with this study's own seed (42) for every dataset, the usual roles on Amazon-Book (validation 10%, test 20%, opened normally once), no check against the companion contract, no validation halves and no companion confirmation step (removed with its code). The endpoint, the training budget and the code layout of the row above are kept. Data rebuilt (Amazon-Book train/validation/test 2,129,799 / 277,332 / 576,977). Stages base and full re-frozen | The study is its own and may never be written up or referred to by the companion study; sharing the split would have tied the opening of this study's Amazon-Book test to the companion study's sealed test. Only conventions are shared now (section 14). Decided before any result. The run started under the row above (LightGCN, Amazon-Book, seed 42, 78 epochs) was stopped and deleted, and the whole workflow was started again from scratch | Project supervisor (25/11/2026) |
 
 ## 14. Relation to the companion study
 
-This study stands on its own: its questions (section 1), design and conclusions do not depend on another study. It shares
-some conventions with a companion study of the same group (on taxonomy-based fusion inside the graph model), so that,
-if the results are written up, each study can refer to the other on the same data. Nothing here reads the companion
-study's code or files at run time; the shared parts are reproduced and checked by hash.
+This study stands on its own: its questions (section 1), design, data, test splits and conclusions do not depend on
+another study, and nothing here reads another study's code or files. It takes over some conventions of a companion study
+of the same group (on taxonomy-based fusion inside the graph model), so that the two can be compared at the level of
+their conclusions if they are ever written up together:
 
-| Shared | How it is checked |
+| Convention | Here |
 |---|---|
-| The Amazon-Book split: same raw files, same algorithm, seed 2026, same user and item numbering (section 2) | The train and validation rows built here are byte-identical to the companion contract (`configs/datasets.json` → `amazon-book.companion.interactions_sha256`; recorded in `split_manifest.json`) |
-| The validation halves of its pilot (selection half, assessment half; seed 2026) | Same rule and seed (`taxsem/data/interactions.py`), tested |
+| The split algorithm (one generator per user, floored held-out parts, ids by original id) | Same algorithm, **own seed (42)**: the splits differ (section 2) |
 | The primary endpoint: LT Recall@20 ranked within the long tail | Same definition (section 9), checked against a reference implementation |
 | The training conventions of its reference backbone (lr 0.001, L2 1e-4, batch 2048, 64 dimensions, 3 layers, validation every epoch, patience 20, cap 1000) | `configs/_common.txt`, pinned by a test |
 
-What is not shared: the models and the method (here TaxPrior on frozen vectors; there a gate inside training), the
-tuning of the base model (here fixed lr and L2; there a grid), the label rule (here one label per item; there several),
-Video Games and Arts-Crafts-Sewing (not used there), and the statistics.
-
-The companion study's sealed test is respected: its rows are never written, trained on or evaluated here (section 2), and
-this study's own test split on Amazon-Book is the assessment half of the validation users. Opening it does not open the
-companion study's test. The only use of the companion test rows is the optional confirmation of section 10, after the
-companion study has opened them itself.
+Not shared: the split itself and therefore every test split, the models and the method (here TaxPrior on frozen vectors;
+there a gate inside training), the tuning of the base model (here fixed lr and L2; there a grid), the label rule (here one
+label per item; there several), Video Games and Arts-Crafts-Sewing, and the statistics. Both studies use the same public
+Amazon-Book files, so some of this study's Amazon-Book test rows also fall in the other study's test split by chance, as
+for any two studies on the same public data: 111,619 of 576,977 (19.3%, close to the 20% expected by chance; measured
+once, on 25/11/2026, from the other study's train and validation file only). No model of the other study is evaluated
+here.

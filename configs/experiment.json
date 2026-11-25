@@ -255,12 +255,5 @@
     "confidence": 0.95,
     "practical_threshold_relative": 0.02,
     "random_seed": 2026
-  },
-  "companion_confirmation": {
-    "dataset": "amazon-book",
-    "status": "optional; runs only if the companion study has opened its own sealed test, under its own protocol",
-    "what": "the configurations already selected and tested here (main taxonomy, every threshold, and the base models) are scored once on the held-out rows of the companion study (its sealed test), with the same evaluator: train, selection half and assessment half removed from the candidates",
-    "analysis": "the primary family (same contrasts, groups, arm, level, model, threshold and statistics), reported apart as a confirmation; it never changes a selection, a test result or a conclusion level of this study",
-    "check": "the file must match configs/datasets.json -> amazon-book.companion.held_out_sha256"
   }
 }

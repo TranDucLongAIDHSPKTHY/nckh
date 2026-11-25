@@ -3,10 +3,10 @@
   "threshold": 10,
   "catalog_items": 16882,
   "valid_items": 16809,
-  "valid_train_items": 16807,
+  "valid_train_items": 16803,
   "coverage_percent": 99.5676,
-  "train_items": 16880,
-  "coverage_train_percent": 99.5675,
+  "train_items": 16876,
+  "coverage_train_percent": 99.5674,
   "levels": {
     "leaf": 242,
     "level2": 20,
@@ -46,7 +46,7 @@
   },
   "sources_sha256": {
     "item_paths.json": "08c363f72d6b6b6bf2cba484cacc8423ace1436466e2490b32de450e1284d42c",
-    "item_train_degree.npy": "ec7f4463a19ebaa7235ca93c37baf84bd188e5829839629fc0c9b744b03601fa"
+    "item_train_degree.npy": "4920d8bd1211945573b7856539d6e1ee71c0d659dbacf8bd1837bd5e5e31e325"
   },
   "files_sha256": {
     "item_leaf.npy": "f6114d49850ed8170dfee1b61cc67a83a21cc174b4f25ff37918a9aeee42692e",

@@ -6,8 +6,6 @@
 # Safe to run again after an interruption: finished runs, controls and sweep rows are skipped; an interrupted training
 # run resumes from last_model.pt. The test split is opened only after the selection of every dataset is finished.
 # The taxonomy sensitivity taxonomies (python -m taxsem.experiments.build_sensitivity_taxonomy) are built before the freeze.
-# The companion confirmation (python -m taxsem.experiments.companion_confirmation, protocol section 10) is optional and is
-# NOT run here: it needs the companion study's sealed test file, after that study has opened its test.
 #
 #   mkdir -p "${TAXSEM_LOG_ROOT:-log}" && bash scripts/run_all.sh >> "${TAXSEM_LOG_ROOT:-log}/run_all.log" 2>&1
 #                                                      # the real run (both protocol stages must be frozen)

@@ -3,10 +3,10 @@
   "threshold": 10,
   "catalog_items": 16882,
   "valid_items": 16718,
-  "valid_train_items": 16716,
+  "valid_train_items": 16712,
   "coverage_percent": 99.0286,
-  "train_items": 16880,
-  "coverage_train_percent": 99.0284,
+  "train_items": 16876,
+  "coverage_train_percent": 99.0282,
   "levels": {
     "leaf": 210,
     "level2": 17,
@@ -23,7 +23,7 @@
   "leaf_train_support": {
     "min": 1,
     "median": 23.0,
-    "max": 2835
+    "max": 2834
   },
   "validation_or_test_used": false,
   "status_codes": {
@@ -66,11 +66,11 @@
     "same_level2_name_percent_of_both": 66.0725
   },
   "item_paths_sha256": "ca81809cdb28bea096f8eb178cb26e35dc65ae9b48d20100a9e6477cb59ffef5",
-  "item_train_degree_sha256": "ec7f4463a19ebaa7235ca93c37baf84bd188e5829839629fc0c9b744b03601fa",
+  "item_train_degree_sha256": "4920d8bd1211945573b7856539d6e1ee71c0d659dbacf8bd1837bd5e5e31e325",
   "split_sha256": {
-    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
-    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
-    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
+    "train": "c8a77c12b5b63faec09e536893900b7aa1ec9cb38de7b21c993f17e1f5097217",
+    "validation": "cff178ac38b058e2b0cc5103434dce246e28d80e094346fa7d2ea8131bc61bd0",
+    "test": "cead349ef0d1a9aed37e23adc73c71dcce6c1e2f9eb67b568e27803734319a82"
   },
   "files_sha256": {
     "item_leaf.npy": "46ebf82eb1ea1bb940c19a9fa835d8a34e3b2a49b5e46b3c7add256933db74ee",

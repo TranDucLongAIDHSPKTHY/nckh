@@ -353,3 +353,34 @@ both freeze stages still pass).
   Games.
 - **Not changed.** Research questions, levels of conclusion, item groups, arms, label sources and controls, weight grid,
   thresholds, seeds, statistical tests, the taxonomy rule and the sensitivity analysis design.
+
+## 25/11/2026 (later) – Split made independent of the companion study; workflow restarted again
+
+- **Why.** The study is its own: it may never be written up, and nothing says it will be referred to by the companion
+  study. Sharing the split had one cost that does not depend on any later reference: this study's Amazon-Book test split
+  could not be the usual 20%, because those rows are the companion study's sealed test, so the entry above used the
+  assessment half of the validation users (10,559 users with an LT target). A test opened here on the shared 20% would
+  show the taxonomy-against-controls contrasts on the companion study's own test rows before that study is frozen. The
+  supervisor chose on 25/11/2026 to keep only the conventions and to give this study its own split.
+- **Change.** The same split algorithm with this study's own seed, 42, for every dataset; the usual roles everywhere
+  (validation 10%, test 20%, the test opened normally, once); removed: the byte check against the companion contract,
+  the validation halves, the companion confirmation step and their tests and configuration. Kept from the entry above:
+  the within-group primary endpoint, the training budget written once, the code layout and the name TaxPrior.
+- **The 70/10/20 ratios were kept** (80/10/10 and 70/15/15 were considered): the primary contrasts are tested on the test
+  split, so the largest test split gives the most power (on Amazon-Book about 30,900 users with an LT target at 20%,
+  about 26,000 at 15%, about 21,000 at 10%); 10% validation is enough to stop and choose w; 80% train would move many
+  items out of the LT group, which is defined by train interactions; and 70/10/20 is the ratio of the proposal.
+- **Data rebuilt** with seed 42. Amazon-Book: 2,129,799 / 277,332 / 576,977 rows (train / validation / test), the same
+  sizes as the companion split (the sizes depend on the algorithm only) but other rows: the train and validation rows
+  written in the companion format hash to a5c52d18…, not 9a9ff19f…. Of this study's 576,977 test rows, 111,619 (19.3%)
+  are in the companion study's held-out part, close to the 20% expected by chance for two splits of the same data;
+  this was measured once from the companion study's train and validation file only (its sealed test file was not read).
+  Users with a target on the Amazon-Book test split: 30,881 (LT), 5,783 (NC). Item groups: NC 1,785, LT 30,352, Wm
+  61,247. The taxonomies have the same size as before (377 / 36 on Amazon-Book) and the sensitivity variants lose the
+  same items.
+- **The run started under the entry above** (LightGCN, Amazon-Book, seed 42; 78 epochs) was stopped and deleted. The
+  stopped process list was checked first; only the five processes of the workflow were stopped.
+- **A question on speed** (DataLoader `num_workers`): not used. The training loop has no DataLoader; one epoch on
+  Amazon-Book is about 2 s of negative sampling on the CPU and about 51 s of graph propagation on the GPU, so parallel
+  workers could save at most about 2 s per epoch and would change the random stream of the sampler.
+- **Checks.** 52 tests pass on the CPU and the GPU; data rebuilt; both stages re-frozen (protocol section 13).

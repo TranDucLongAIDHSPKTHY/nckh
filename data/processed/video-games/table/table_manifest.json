@@ -9,13 +9,13 @@
   "users": 50626,
   "interaction": "implicit feedback: 1 = an interaction (review/purchase); ratings are not used",
   "split_sha256": {
-    "train": "03b67ad669c92adab4284379232e97158fddff526a918991b5772ff0290e20fa",
-    "validation": "092ca2a0a64e84997ee1a51fb3e416aa396943d8ac6494d90d9aeec637bf4b0c",
-    "test": "c2ba259c521ee506ebbdc54111ba9349baf31f47cf5cccfac9ea052654fbf52d"
+    "train": "c8a77c12b5b63faec09e536893900b7aa1ec9cb38de7b21c993f17e1f5097217",
+    "validation": "cff178ac38b058e2b0cc5103434dce246e28d80e094346fa7d2ea8131bc61bd0",
+    "test": "cead349ef0d1a9aed37e23adc73c71dcce6c1e2f9eb67b568e27803734319a82"
   },
   "files_sha256": {
-    "interactions.csv.gz": "bd0eb25e431cab339608bb58b90ce25d3a65184499f8a49e29d83ce594111c15",
-    "items.csv": "b443254215dc029c20260fbd11be9a9d0b23786f6533aafdca1949aa83ee682c",
+    "interactions.csv.gz": "e74ba3cad2c9c7fd04bbcc00ba3f51249c87c34605669638134ca666d3219edb",
+    "items.csv": "b44a70487b9e817a7c0585c3b2aca0f56f6e43bdf62ddd7c0650302768e56fa9",
     "users.csv": "3588b7a866956f539caf4d71abc9f5ae64e03aac48123f3edf38194584323473"
   }
 }

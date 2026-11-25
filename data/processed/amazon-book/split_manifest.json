@@ -1,7 +1,7 @@
 {
   "dataset": "amazon-book",
   "algorithm": "per-user-numpy-70-10-20",
-  "seed": 2026,
+  "seed": 42,
   "ratios": {
     "train": 0.7,
     "validation": 0.1,
@@ -31,23 +31,15 @@
     "users": 52643,
     "items": 91599,
     "train": 2129799,
-    "validation": 139313,
-    "test": 138019,
+    "validation": 277332,
+    "test": 576977,
     "items_without_train": 0,
-    "users_without_validation": 26322
+    "users_without_validation": 0
   },
-  "evaluation_split": "companion_validation_halves",
-  "companion_interactions_sha256": "9a9ff19f68ad5f272d5adb5bdbd7ca18a17aefd6aafd56d2f51995d22ae8b7b5",
-  "companion_interactions_identical": true,
-  "companion_held_out_rows_not_used": 576977,
-  "companion_held_out_sha256": "bf38d8325285338f1c66867f724a0e4501216b9392f32f11d6aeeb4e10699d92",
-  "halves_seed": 2026,
-  "selection_users": 26321,
-  "assessment_users": 26322,
   "split_sha256": {
-    "train": "c1733d465b48b39216b5f966fff70806fa44e0dcee3e10ec3d9e45d518145439",
-    "validation": "e52b04929c587572d9ee774828fd406d762fc30538dd527d359887b933d3d8a3",
-    "test": "b570c049b0ad733e4690953385622444da1cff2a6349549193b914afbbc991f6"
+    "train": "ddee6a169ba423312419f9108c5de4f8f2cf686a50553a2a666244e28a0a60c5",
+    "validation": "65f7cdfe9b1f0d35cd2f967a37c875e2721c855c0bc8311c8acfff451d359963",
+    "test": "03de15c93687a475b6d4ad74b5aae00147244026649ded27c2fa863f02c0e877"
   },
   "id_lists_sha256": {
     "user": "cdbf30349fff05692402d2501639a735825e789976000f7f30996cc6f607cef6",

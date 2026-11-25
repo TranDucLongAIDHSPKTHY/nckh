@@ -1,7 +1,7 @@
 {
   "dataset": "video-games-10core",
   "algorithm": "per-user-numpy-70-10-20",
-  "seed": 2026,
+  "seed": 42,
   "ratios": {
     "train": 0.7,
     "validation": 0.1,
@@ -33,11 +33,10 @@
     "items_without_train": 0,
     "users_without_validation": 0
   },
-  "evaluation_split": "standard",
   "split_sha256": {
-    "train": "75c43b5fff604f34cf279b0d8e73629d02f834c08f8e5eb2beb27b291ffcd236",
-    "validation": "6ff4bb1f1f7042768fe2c3e8de0d2cb48bb37b66f1a8d040595056898775b51f",
-    "test": "00d5b117a44d9645c66721293570443d44379bf9de36f3053fd29bf4785d9d20"
+    "train": "6604813c5a469b6cd72db277c1565cefeff5c2b76aa065d12b0540cc4d3ae341",
+    "validation": "7a3e7bb1779cd0fd9e05017089aef40cf458a620ad6b4a5a08c095432c5b785c",
+    "test": "ab0c7c8764300b3e0dbddd20f139dd7a2b5ded9b3b7c89c94327f98f031c7cb6"
   },
   "id_lists_sha256": {
     "user": "872c63a35b15b55481f882d71dd8ed8b376a8703ff2565e73ec9b4843ff16244",

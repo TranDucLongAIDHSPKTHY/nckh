@@ -3,18 +3,18 @@
   "threshold": 10,
   "catalog_items": 21050,
   "valid_items": 20064,
-  "valid_train_items": 20049,
+  "valid_train_items": 20051,
   "coverage_percent": 95.3159,
-  "train_items": 21033,
-  "coverage_train_percent": 95.3216,
+  "train_items": 21037,
+  "coverage_train_percent": 95.313,
   "levels": {
-    "leaf": 426,
+    "leaf": 425,
     "level2": 22,
     "root": 1
   },
   "status_counts": {
-    "retained": 18883,
-    "promoted": 1181,
+    "retained": 18889,
+    "promoted": 1175,
     "invalid_root_only": 490,
     "invalid_no_supported_ancestor": 15,
     "metadata_missing": 481,
@@ -22,8 +22,8 @@
   },
   "leaf_train_support": {
     "min": 1,
-    "median": 24.5,
-    "max": 721
+    "median": 24.0,
+    "max": 726
   },
   "validation_or_test_used": false,
   "status_codes": {
@@ -41,16 +41,16 @@
   "seed": 0,
   "removed_items": 466,
   "removed_by_popularity": {
-    "0": 1,
-    "1-5": 174,
-    "6-10": 132,
-    ">=11": 159
+    "0": 0,
+    "1-5": 181,
+    "6-10": 127,
+    ">=11": 158
   },
   "lost_by_popularity_in_variant": {
-    "0": 1,
-    "1-5": 174,
-    "6-10": 132,
-    ">=11": 159
+    "0": 0,
+    "1-5": 181,
+    "6-10": 127,
+    ">=11": 158
   },
   "matching": "level-2 group of the main taxonomy x popularity stratum of the train degree",
   "rule": {
@@ -69,23 +69,23 @@
     "items_valid_in_both": 20064,
     "items_valid_only_main": 466,
     "items_valid_only_variant": 0,
-    "same_leaf_name_percent_of_both": 99.8704,
+    "same_leaf_name_percent_of_both": 99.8754,
     "same_level2_name_percent_of_both": 100.0
   },
-  "item_paths_sha256": "0c2b06e88b3e3e31025dcdc2ccb751b78ffedde6057f465e28b54966bc19310e",
-  "item_train_degree_sha256": "70aae1c16cc504adde94a4ebc7ed1a8454accdf0d068b60fd943f84f1e3e6c5c",
+  "item_paths_sha256": "11dedcb2ebda3d71f70c9d702fa7d89f65c028b4572311fab45b0e3beab85ed7",
+  "item_train_degree_sha256": "4d65009a5c43a08b74a06535fa611aed577e5ab66e19891a53c78d6fae0696d4",
   "split_sha256": {
-    "train": "348e8eb37f47b9ec0ce01f76112f3076c1c2fa6e9af35058cd4300f3cc96a471",
-    "validation": "f841e580fb5350542b48ecdcb510d46b9eb5f8ab4c91fe144f88082d982ade8c",
-    "test": "36c1e3ee3a588d6e49e2975a7360b6f51d725db44ff66aa5d33c89be9defed0f"
+    "train": "4de82267141b6de03b60a4acee0f7d9f675dd8f1225c9a5f4ae94efe76437b45",
+    "validation": "b1659e6150e524e61b7d490c45db4b52c207d09e4b25eedf5c30a95fdfc5cccd",
+    "test": "4dd650701fc79d440b71e21dc1d52204309ec771b83c0398256957e6096f9675"
   },
   "files_sha256": {
-    "item_leaf.npy": "452d856a2343acef437aca7ae52863ec052951a478385d1bbe3775cc7c373c3a",
-    "item_level2.npy": "363ec5a0a1dea2e13ff96cd72682955be87d2ec23ff9ee14e2b7dabdf4db2064",
-    "item_root.npy": "a7f4e1ead1ae82fce225b09812982cf27d851667770d01e23c0f2bdaf7c7cd0f",
-    "valid.npy": "0257858ee3b181fe12caace96ab343d6e81f280ce562bb8d2cc4846c1e1de433",
-    "status.npy": "2fd07fa0e5c4ca130d9b39a4788eb0a5330b2877d84b292ffd30a043b7461e21",
-    "leaf_to_level2.npy": "8007ae8df79265307a6c4e6682099135d5bc13665781df969b01f8b02ef394ea",
-    "names.json": "24c1ab855f34a654fddda768bc61f3710a0085bbff1f6c2c9b517a40fe6d0b55"
+    "item_leaf.npy": "1451b35e44923b53b83b9cc4a0fe5a7d3d39c6d37cd6824a8a4046fb8b9639a0",
+    "item_level2.npy": "ec6a96d02007ebf38340243d35b7b665a43041c01c3a6462618bfcc5c95d0a52",
+    "item_root.npy": "20e38e45fb1f2db7a55376c5e98771858dd8cef3b0ea31fee3c16a4a5dde2b5c",
+    "valid.npy": "a7031db281b4e5a63065bc1618557e2e08ba586694826b4ed57b7f1077e14982",
+    "status.npy": "c144379169092b640a2468ef8df8541ea1e890c972d81c4f1d23e14f8220c96c",
+    "leaf_to_level2.npy": "3458dbbd6350cfa7af216b9136966a03ccdc839afe684640e1d7f2bd707f3a4f",
+    "names.json": "c78f7f7fef7cd5a352f6c3b583e5712e7df012ec2bc6a80fee7c8fbc0f479162"
   }
 }

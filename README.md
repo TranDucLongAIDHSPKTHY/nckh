@@ -69,11 +69,9 @@ implementation.
 
 ## 3. Data
 
-Each dataset is filtered by iterative k-core and split 70/10/20 per user with the split of a companion study of the
-group (seed 2026; one generator per user). Interactions are implicit. On Amazon-Book the two studies share the split: its
-held-out 20% is the companion study's sealed test and is not used here; the validation users are split into a selection
-half (validation: early stopping, choice of $w$) and an assessment half (the test split of this study). See protocol
-sections 2 and 14.
+Each dataset is filtered by iterative k-core and split 70/10/20 per user (seed 42), with the split algorithm of a
+companion study of the group (one generator per user; protocol sections 2 and 14). The seed is this study's own, so
+every test split is this study's own. Interactions are implicit.
 
 | Dataset | Role | k-core | Users | Items | Train interactions | Leaves / level 2 | Labelled items |
 |---|---|---|---|---|---|---|---|
@@ -89,7 +87,6 @@ without a valid label are still ranked and evaluated; they only do not build pro
 
 | Risk | Safeguard in the code |
 |---|---|
-| Opening the sealed test of the companion study (shared Amazon-Book split) | Its held-out rows are never written here; this study's Amazon-Book test is the assessment half of the validation users; the shared rows are checked by SHA-256 (protocol sections 2 and 14) |
 | Choices made after seeing results | Two-stage freeze by SHA-256 (`taxsem/protocol/freeze.py`): stage *base* (data, base models) before training, stage *full* (the whole protocol) before the sweep and the test. Training, the sweep and the test check it. A later change is recorded with its reason and frozen again; the history is kept |
 | Tuning on the test split | Everything is chosen on validation; the checkpoint is selected by overall Recall@20 on validation |
 | Reading the test split more than once | The evaluator refuses the split unless a session is open; only `final_test` opens one, once per dataset, and records it in `results/test_registry.json`; a reopening needs a recorded reason |
@@ -125,7 +122,7 @@ without a valid label are still ranked and evaluated; they only do not build pro
 | `taxsem/nn/` | What the models use: adjacency matrix (`graph.py`), losses (`losses.py`), building a model from the data and reading its vectors (`backbones.py`) |
 | `taxsem/training/` | Training with selection on validation (`train.py`), parameter sweep (`tune.py`) |
 | `taxsem/taxprior/` | The TaxPrior method: prototypes, the four vector transforms, controls, the selection rule |
-| `taxsem/experiments/` | Controls, sensitivity taxonomies, validation sweep, selection, test, statistics, the optional companion confirmation |
+| `taxsem/experiments/` | Controls, sensitivity taxonomies, validation sweep, selection, test, statistics |
 | `taxsem/protocol/`, `taxsem/stats/` | Freeze and test lock; sign-flip, bootstrap, Holm |
 | `tests/` | Unit tests and an end-to-end run of the whole workflow on synthetic data, on the CPU and the GPU |
 | `scripts/run_all.sh` | The whole workflow in order; resumable |
@@ -168,7 +165,7 @@ mkdir -p "${TAXSEM_LOG_ROOT:-log}" && bash scripts/run_all.sh >> "${TAXSEM_LOG_R
 datasets. It stops unless both stages are frozen, skips what is finished, and resumes an interrupted training run from its
 last checkpoint; `DRY_RUN=1` prints the commands only. On the hardware above, training dominates (Amazon-Book: about 54 s
 per LightGCN epoch and 166 s per SimGCL epoch, validation included); with patience 20 the total depends on when the runs
-stop early (protocol section 12); the other steps take hours. The optional companion confirmation is not part of it.
+stop early (protocol section 12); the other steps take hours.
 
 Trial runs before the freeze (`--smoke`, written apart and never used for results): `train ... --smoke 3`,
 `build_controls --smoke`, `sweep --smoke --weights 0.1 0.5`. Never run a trial sweep on Video Games.
@@ -186,11 +183,8 @@ controls). `results/<dataset>/` holds `validation_sweep.csv`, `selection.csv`, `
   The leaf level is little affected; level-2 and leaf + parent results must be read with this in mind. The sensitivity
   analysis above addresses it.
 - **Dependence between the primary dataset and the hypotheses.** The hypotheses about the vector norm (D11) were formed on
-  the validation part of another Amazon-Book split; the test split of this study (the assessment half) has never been
-  evaluated.
-- **Smaller Amazon-Book test split.** Respecting the companion study's sealed test leaves the assessment half of the
-  validation users as the test split (10,559 users with an LT target, 1,527 with an NC target). The optional companion
-  confirmation (protocol section 10) can add the full held-out rows once the companion study has opened them.
+  the validation part of another Amazon-Book split; the split of this study is rebuilt from scratch and its test part has
+  never been seen.
 - **Arts-Crafts-Sewing** was used, test included, in an earlier study by the same group with another split and method, so
   its replication is less independent than that of Video Games.
 - **K-means is a stand-in**, not a reimplementation of NCL: it tests whether behaviour-based grouping of the same vectors

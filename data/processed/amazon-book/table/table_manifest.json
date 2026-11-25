@@ -2,20 +2,20 @@
   "dataset": "amazon-book",
   "rows": {
     "train": 2129799,
-    "validation": 139313,
-    "test": 138019
+    "validation": 277332,
+    "test": 576977
   },
   "items": 91599,
   "users": 52643,
   "interaction": "implicit feedback: 1 = an interaction (review/purchase); ratings are not used",
   "split_sha256": {
-    "train": "c1733d465b48b39216b5f966fff70806fa44e0dcee3e10ec3d9e45d518145439",
-    "validation": "e52b04929c587572d9ee774828fd406d762fc30538dd527d359887b933d3d8a3",
-    "test": "b570c049b0ad733e4690953385622444da1cff2a6349549193b914afbbc991f6"
+    "train": "ddee6a169ba423312419f9108c5de4f8f2cf686a50553a2a666244e28a0a60c5",
+    "validation": "65f7cdfe9b1f0d35cd2f967a37c875e2721c855c0bc8311c8acfff451d359963",
+    "test": "03de15c93687a475b6d4ad74b5aae00147244026649ded27c2fa863f02c0e877"
   },
   "files_sha256": {
-    "interactions.csv.gz": "1623d316530e53b4b61b05772d79bae4f7c9c4209a0dee4711f51f0d1cdbe658",
-    "items.csv": "28d9a50b248cdb3739fe6ef893c5a3df64feaf088fa5faecad7e393c0c0db2b7",
-    "users.csv": "6be6ea8c1b3e09e25341fbb78dbfa1ece10117d27efaab49667b894099a4face"
+    "interactions.csv.gz": "8476ae15b437751c0767d135cfbc38b562c274a32119d0b35639ddbcd9553342",
+    "items.csv": "9334c80fc9c446e7b1d062dc365fb029d113eca04b272e467f3622221fa455bb",
+    "users.csv": "0544df5b07e2b40b3153f90f0888463c2941e87ac763438258326798dfe13e4e"
   }
 }

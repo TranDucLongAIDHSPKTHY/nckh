@@ -53,14 +53,12 @@ def source_kind(source):
     return source.split("_s")[0] if source not in ("-", "real") else source
 
 
-def per_user_values(dataset, model, seeds, keys_by_seed, group, metric, variant=None, folder=None):
+def per_user_values(dataset, model, seeds, keys_by_seed, group, metric, variant=None):
     """Per-user metric averaged over the seeds; keys_by_seed: {seed: [config_id, ...]} (averaged over the list).
-    variant: a taxonomy sensitivity variant (its own per-user files), None for the main taxonomy.
-    folder: another folder of per-user files (the companion confirmation), instead of results/<dataset>/test_per_user."""
+    variant: a taxonomy sensitivity variant (its own per-user files), None for the main taxonomy."""
     users_ref, stacked = None, []
     for seed in seeds:
-        directory = folder if folder is not None else result_path(dataset, "test_per_user", variant=variant)
-        store = np.load(directory / "{}_seed{}.npz".format(model, seed))
+        store = np.load(result_path(dataset, "test_per_user", variant=variant) / "{}_seed{}.npz".format(model, seed))
         users = store["users::{}".format(group)]
         if users_ref is None:
             users_ref = users
@@ -264,8 +262,7 @@ def replication(primary_dataset, primary_rows, dataset, rows, family, seeds, thr
     return out
 
 
-def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust, folder=None):
-    """The primary family on `dataset`; folder: per-user files of the companion confirmation instead of the test."""
+def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust):
     selection = read_csv(result_path(dataset, "selection.csv"))
     metric = "recall@20"
     rows = []
@@ -274,8 +271,8 @@ def contrasts(dataset, family, stats_cfg, seeds, threshold, adjust, folder=None)
         for group in family["groups"]:
             real = selected_keys(selection, family["model"], family["arm"], family["source"], "real", threshold)
             control = selected_keys(selection, family["model"], family["arm"], family["source"], control_kind, threshold)
-            _, real_values = per_user_values(dataset, family["model"], seeds, real, group, metric, folder=folder)
-            _, control_values = per_user_values(dataset, family["model"], seeds, control, group, metric, folder=folder)
+            _, real_values = per_user_values(dataset, family["model"], seeds, real, group, metric)
+            _, control_values = per_user_values(dataset, family["model"], seeds, control, group, metric)
             diff = real_values - control_values
             low, high = paired.bootstrap_ci(diff, stats_cfg["bootstrap"], stats_cfg["confidence"], stats_cfg["random_seed"])
             rows.append({"dataset": dataset, "model": family["model"], "arm": family["arm"], "level": family["source"],
