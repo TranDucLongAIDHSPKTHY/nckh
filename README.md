@@ -66,23 +66,31 @@ NC):
 | TaxPrior direction, given D11 | +1.8% ▲ | +1.0% ▲ | +5.9% ▲ | +5.0% ▲ | +6.6% ▲ | +6.1% ▲ |
 | D11, given TaxPrior direction | +7.4% ▲ | +18.2% ▲ | +1.1% ▲ | +12.0% ▲ | +1.0% ▲ | +10.2% ▲ |
 
-In short:
-
-- The taxonomy beats a shuffled taxonomy everywhere, but on Amazon-Book the gain on LT is small (+0.8%, below the
-  practical threshold of 2%).
-- On Amazon-Book, K-means clusters of the behaviour vectors do better than the taxonomy, and changing only the vector
-  norm (D11) helps more than either. On the two smaller datasets the taxonomy is level with or above K-means.
-- By the rule declared in advance, the primary result is therefore **not replicated**: the advantage of K-means and
-  D11 seen on Amazon-Book does not hold on Video Games and Arts-Crafts-Sewing, and it fails in the direction that
-  favours the taxonomy.
-- In the 2×2 design, the taxonomy direction and the norm correction (D11) each help in every dataset and model, alone
-  and on top of each other (all 48 intervals of T10 above zero, LT and NC).
-- The best configuration in five of the six columns combines D11 with the taxonomy direction; with LightGCN on
-  Amazon-Book the K-means direction is slightly higher (0.1242 against 0.1230).
-- The signs of the primary contrasts are unchanged under a taxonomy built from fewer metadata releases.
-
 Exploratory analyses made after the test (Amazon-Book has denser behaviour data and a much coarser taxonomy relative to
 its catalogue) and the limitations are in [`report/RESULTS.md`](report/RESULTS.md).
+
+## Contributions
+
+1. **A controlled, pre-registered test of taxonomy semantics.** Each of the four alternative explanations considered
+   for a gain has its own control: chance grouping (shuffled labels), the behavioural signal (K-means clusters of the
+   behaviour vectors), smoothing (a single root group) and the vector norm (D11). The protocol was frozen before
+   training and before the test, and each test split was opened once.
+2. **Taxonomy semantics carry information.** The real taxonomy beats a shuffled taxonomy on all three datasets and with
+   both models, most at the leaf (or leaf + parent) level and for near-cold items, and the sign holds under a taxonomy
+   built from fewer metadata releases. On Amazon-Book the gain on LT is small (+0.8%, below the practical threshold of
+   2%).
+3. **This information is distinct from the vector norm.** In the 2×2 design the taxonomy direction and the norm
+   correction (D11) each help in every dataset and model, alone and on top of each other (all 48 intervals of T10
+   above zero, LT and NC). Combining them gives the best LT ranking in five of the six columns; with LightGCN on
+   Amazon-Book the K-means direction is slightly higher (0.1242 against 0.1230).
+4. **Whether it goes beyond the behavioural signal depends on the dataset.** On Amazon-Book, K-means clusters of the
+   behaviour vectors do better than the taxonomy; on the two sparser datasets the taxonomy is level with or above
+   K-means. By the rule declared in advance the primary result is therefore **not replicated**, and it fails in the
+   direction that favours the taxonomy. Two explanations (density of the behaviour data, granularity of the taxonomy)
+   are identified for a follow-up study.
+5. **A caution for semantic priors.** On Amazon-Book a change of the vector norm alone raises LT by +6.7% (LightGCN)
+   and +17.4% (SimGCL), more than TaxPrior without D11 with any prototype source: a gain attributed to semantics needs
+   a norm control.
 
 ## Research questions
 
@@ -131,7 +139,7 @@ Python 3.10, PyTorch 2.1 (CUDA 12.1), numpy, scipy, scikit-learn (`requirements.
 listed in [`NOTICE.md`](NOTICE.md) into `data/raw/<dataset>/` (file names in `config_path/config_path.py`), then:
 
 ```bash
-python -m pytest                                               # unit tests and an end-to-end run on synthetic data
+python -m pytest                                               # unit tests, an end-to-end run, checks of the results
 python -m taxsem.data.prepare --dataset amazon-book            # likewise video-games, arts-crafts-and-sewing
 mkdir -p log && bash scripts/run_all.sh >> log/run_all.log 2>&1  # the whole frozen workflow (about 66 hours here)
 python scripts/verify_results.py                               # results against the hashes recorded at the test opening

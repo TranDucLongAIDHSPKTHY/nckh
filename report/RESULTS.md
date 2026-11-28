@@ -11,6 +11,22 @@ the items of the group only (the primary endpoint for LT, protocol section 9).
 Sections 1 to 6 report what the protocol declared in advance. Section 7 reports exploratory analyses made after the
 test splits were opened; they test nothing and are labelled as such.
 
+**Contributions** (each is detailed below; the README lists the same five):
+
+1. A controlled, pre-registered test of taxonomy semantics, with one control for each of the four alternative
+   explanations considered for a gain: chance grouping (shuffled labels), the behavioural signal (K-means clusters of
+   the behaviour vectors), smoothing (a root group) and the vector norm (D11); each test split was opened once.
+2. Taxonomy semantics carry information: the taxonomy beats a shuffled taxonomy on all three datasets and with both
+   models (sections 3 and 4 for LightGCN, T8 for both models), most at the leaf or leaf + parent level and for
+   near-cold items (section 6), with the same sign under a taxonomy built from fewer releases (T9). On Amazon-Book the
+   gain on LT is small (+0.8%).
+3. This information is distinct from the vector norm: the taxonomy direction and D11 each help, alone and on top of
+   each other, in every dataset and model (the 2×2 design, section 5).
+4. Whether it goes beyond the behavioural signal depends on the dataset: not on Amazon-Book, level or better on the two
+   sparser datasets; the primary result is not replicated (section 4), and section 7 gives two explanations to test.
+5. A norm control is needed before a gain is attributed to semantics: on Amazon-Book D11 alone raises LT by +6.7% and
+   +17.4% (section 5).
+
 ## 1. Summary
 
 - **RQ1, against the shuffled taxonomy.** Applied to the frozen item vectors, the real taxonomy ranks LT items better
@@ -112,9 +128,9 @@ it contains zero (T6 for LT and NC, with intervals).
 
 ### The 2×2 design: direction × norm (T10)
 
-The protocol declares a 2×2 design as a secondary analysis (section 11): the TaxPrior direction change with the taxonomy
-labels (factor 1) crossed with D11, a change of the vector norm only (factor 2), at the leaf level. Relative difference
-on LT within the group (T10 gives the four cells, the intervals and the same table for NC):
+The protocol declares a 2×2 design as a secondary analysis (protocol section 11): the TaxPrior direction change with the
+taxonomy labels (factor 1) crossed with D11, a change of the vector norm only (factor 2), at the leaf level. Relative
+difference on LT within the group (T10 gives the four cells, the intervals and the same table for NC):
 
 | Contrast | Amazon-Book LightGCN | Amazon-Book SimGCL | Video Games LightGCN | Video Games SimGCL | Arts-Crafts-Sewing LightGCN | Arts-Crafts-Sewing SimGCL |
 |---|---|---|---|---|---|---|

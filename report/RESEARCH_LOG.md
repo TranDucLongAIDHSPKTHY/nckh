@@ -459,5 +459,9 @@ reading of them. The readings, the secondary analyses and any analysis made afte
   number of runs that hit the epoch cap, at the head of `report/tables/tables.md` (section 5: 0 of 36); the K-means
   n_init sensitivity, table A3 (section 6, descriptive); NDCG@20 of the main configurations, table A4, with a pointer to
   the CSV that holds every metric (section 9). They read the result files; no result was computed again.
+- **Final review against the protocol** (28/11/2026): every item the protocol asks to report is in the tables or the
+  report; `tests/test_results.py` now checks, with the other tests, that the committed results match the hashes of the
+  test openings, that every number of the report and the README is in the generated tables, and that the README's main
+  table and its marks match table T5. The README and the report list five contributions, each with its limits.
 - No configuration, code under `taxsem/` or protocol file was changed; stages base and full still check OK, and no test
   split was opened again.
