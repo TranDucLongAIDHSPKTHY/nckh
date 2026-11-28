@@ -496,3 +496,35 @@ reading of them. The readings, the secondary analyses and any analysis made afte
   - The 2014 files of the SNAP mirror (snap.stanford.edu) are another version (Video Games: 23,557,720 bytes against
     23,227,730) and are not used; the datarepo.eng.ucsd.edu mirror answers 404.
 - No frozen file was changed.
+
+## 28/11/2026 (later) – Commit messages rewritten; old and new commit hashes
+
+- **What.** Every commit message ended with a `Co-Authored-By` trailer line, added automatically by a tool. The 15
+  commits were rebuilt without that line and replaced on the remote. Each new commit object is the old one byte for
+  byte (tree, author, committer, dates and time zones), except the parent line, which names the rebuilt parent, and the
+  removed line. The trees, and so every file of every commit, are unchanged: checked commit by commit before the push.
+- **Hashes cited elsewhere.** The frozen records (`protocol/FROZEN_base.json`, `protocol/FROZEN_full.json`,
+  `protocol/freeze.log`) and the entry of 21/11/2026 cite commit e263a4a: it is now commit 8590a8c, with the same tree.
+  The frozen records are left as they are.
+- The old history is kept by the research group as a git bundle. In the table, the dates are the commit dates (UTC+7),
+  unchanged, and `git rev-parse <new>^{tree}` gives the tree column.
+
+| Old | New | Tree (same for both) | Commit date |
+|---|---|---|---|
+| e263a4a | 8590a8c | 82b57de209f9b593d5511b87a86c7eecc7eb8e84 | 21/11/2026 01:41 |
+| ac27ecc | aba8ba9 | a29626821404301c599651271a4d00222a510bec | 21/11/2026 01:45 |
+| 011a4e0 | bf10d9c | c70a61f55f81c924c723f6857adf696cc9f9f00a | 21/11/2026 02:25 |
+| 46248ca | 539cf1e | 8c22159e03aa780541d17ad2c501faf33b711511 | 21/11/2026 03:06 |
+| 22031f1 | f4cb7c0 | 5aa6cafd247cc784c302ce0abf658611d8d79c8d | 21/11/2026 11:20 |
+| 3e59584 | 60264ba | 91141ed001100e0e23ef690b87cd7b21df6e32e3 | 23/11/2026 22:43 |
+| d3b1bb0 | 9f1f3cf | c31a6762c5747132ea1c5b6d8c49bd000d359906 | 25/11/2026 10:00 |
+| 5156877 | 6575fcd | 9e08e5846a836289237875ce3874396628dae899 | 25/11/2026 11:21 |
+| cb89a45 | 2789139 | df252efc2f31b033f1e897a2010891f93546aa7f | 28/11/2026 07:41 |
+| ba81f0e | b41f2fe | dcbae96cd04e6140248f83cf9cae2dc647e519ed | 28/11/2026 07:56 |
+| 790fab2 | 6bb2752 | 23e988f56a7ffcf3bb387f78987ac8dd3f1b63ef | 28/11/2026 08:08 |
+| cd87369 | fcd94ab | 6bfc785cc74213deffb73e17618388c7ff254155 | 28/11/2026 08:14 |
+| 2beb1b3 | 25e9e1a | 05aeeb6cbba3d18eaeaf912e79793cea3cbbd2e5 | 28/11/2026 08:25 |
+| 030a5f6 | 8c314cc | 6ecbf31a39047996e1ddd19ed2ddfc3e14e2dfc4 | 28/11/2026 09:25 |
+| f1bf7dd | b07ee06 | 7c02ba0681ad83e954ee30be43b2a6b1a9b2056a | 28/11/2026 09:34 |
+
+- No frozen file was changed.
