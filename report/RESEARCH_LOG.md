@@ -465,3 +465,27 @@ reading of them. The readings, the secondary analyses and any analysis made afte
   table and its marks match table T5. The README and the report list five contributions, each with its limits.
 - No configuration, code under `taxsem/` or protocol file was changed; stages base and full still check OK, and no test
   split was opened again.
+
+## 28/11/2026 (later) – Script to download the raw data and metadata
+
+- **Why.** The repository named the sources (`NOTICE.md`) and the layout (`config_path/config_path.py`) but had no code
+  to download the data: a reader had to find 15 files, rename them (the 2014 `meta_Books.json.gz` becomes
+  `meta_Books_2014.json`) and decompress six of them by hand.
+- **What.** `scripts/download_data.py` (standard library only) downloads the interaction files and the 2014, 2018 and
+  2023 metadata of the three datasets into `data/raw/` (the layout of `config_path/config_path.py`; `TAXSEM_RAW_ROOT` is
+  respected): 8.1 GB to download, 24.8 GB on disk. It resumes an interrupted download, checks every stored file by size
+  and SHA-256 against the file used in the study, and never installs an unverified file. The interaction hashes are
+  those of the split manifests; the metadata hashes were computed on 28/11/2026 from the files used in the study, and
+  `--check` verifies the 15 local files against them. `tests/test_download_data.py` tests the script offline with a
+  local server (fresh, resumed, decompressed, wrong and damaged downloads; the file list against `config_path` and the
+  split manifests).
+- **Sources checked on 28/11/2026.**
+  - Nine files have exactly the size of the files used: the four Amazon-Book files (LightGCN-PyTorch, pinned to commit
+    ae21737), the two 5-core files and the three Video Games metadata files.
+  - The six files stored decompressed (the Amazon-Book and Arts-Crafts-Sewing metadata of 2014, 2018 and 2023): the
+    first 12–27 MB after decompression are identical to the files used, and the gzip trailer gives the same size.
+  - Real downloads checked by SHA-256: the four Amazon-Book files, and the 2018 Video Games metadata, interrupted after
+    25 s and resumed (the server serves byte ranges).
+  - The 2014 files of the SNAP mirror (snap.stanford.edu) are another version (Video Games: 23,557,720 bytes against
+    23,227,730) and are not used; the datarepo.eng.ucsd.edu mirror answers 404.
+- No frozen file was changed.

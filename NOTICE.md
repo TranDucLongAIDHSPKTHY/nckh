@@ -36,3 +36,7 @@
 - Download: https://mcauleylab.ucsd.edu/public_datasets/data/. Research use only. The Amazon data may not be
   redistributed, so the repository ships no data; rebuild it with `python -m taxsem.data.prepare` and compare the hashes
   in the manifests.
+- `scripts/download_data.py` fetches every file from these sources (exact URLs in the script; Amazon-Book pinned to
+  LightGCN-PyTorch commit ae21737) and checks it against the SHA-256 of the file used in the study. The 2014 metadata
+  comes from McAuley Lab (`amazon/categoryFiles/`); the 2014 files of the SNAP mirror (snap.stanford.edu) are another
+  version and are not used.

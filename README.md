@@ -135,11 +135,18 @@ Iterative k-core filter, then a 70/10/20 split per user (seed 42). The taxonomy 
 
 ## Reproducing
 
-Python 3.10, PyTorch 2.1 (CUDA 12.1), numpy, scipy, scikit-learn (`requirements.txt`); one 16 GB GPU. Download the files
-listed in [`NOTICE.md`](NOTICE.md) into `data/raw/<dataset>/` (file names in `config_path/config_path.py`), then:
+Python 3.10, PyTorch 2.1 (CUDA 12.1), numpy, scipy, scikit-learn (`requirements.txt`); one 16 GB GPU.
+
+**Data.** `python scripts/download_data.py` downloads the interaction files and the category metadata of the 2014, 2018
+and 2023 releases of every dataset from their sources (the LightGCN release and McAuley Lab, UCSD;
+[`NOTICE.md`](NOTICE.md)), into `data/raw/` in the layout of `config_path/config_path.py`, and checks each file against
+the SHA-256 of the file used in the study. About 8.1 GB to download and 24.8 GB on disk, mostly the Amazon-Book
+metadata; an interrupted download resumes. `--list` shows the plan, `--check` verifies the files already present,
+`--dataset` and `--releases` narrow the download.
 
 ```bash
 python -m pytest                                               # unit tests, an end-to-end run, checks of the results
+python scripts/download_data.py                                # the raw data and metadata (8.1 GB), checked by SHA-256
 python -m taxsem.data.prepare --dataset amazon-book            # likewise video-games, arts-crafts-and-sewing
 mkdir -p log && bash scripts/run_all.sh >> log/run_all.log 2>&1  # the whole frozen workflow (about 66 hours here)
 python scripts/verify_results.py                               # results against the hashes recorded at the test opening
@@ -161,7 +168,7 @@ split is identical. The step-by-step commands are in protocol section 12.
 | `taxsem/data/`, `taxsem/eval/` | Data preparation, split, taxonomy; evaluator (whole catalogue and within a group) |
 | `taxsem/experiments/`, `taxsem/stats/`, `taxsem/protocol/` | Workflow steps; sign-flip, bootstrap, Holm; freeze and test lock |
 | `configs/`, `config_path/` | Datasets, training keys, experiment; locations |
-| `scripts/` | Workflow, result check, tables, exploratory analyses |
+| `scripts/` | Data download, workflow, result check, tables, exploratory analyses |
 | `results/` | Result files of every step (per-user arrays and step logs stay local) |
 | `protocol/`, `report/`, `tests/` | Protocol and freeze files; results, tables and decision log; tests |
 
