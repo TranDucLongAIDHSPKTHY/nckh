@@ -451,5 +451,9 @@ reading of them. The readings, the secondary analyses and any analysis made afte
   dataset properties, agreement between the taxonomy leaves and the K-means clusters, and the share of nearest items with
   the same leaf. They were decided after the test splits were opened, use only data built from the train split (no
   validation or test interaction), score nothing and test no hypothesis; the report labels them as such.
+- **The 2×2 design (direction × norm)** is now shown in full (table T10, at the supervisor's request): its four contrasts
+  are the secondary analyses declared in protocol section 11 and were computed by the statistics step; the table only
+  reads them. Its "difference of differences" column is arithmetic on two of those contrasts, descriptive, with no
+  interval, and was not declared in advance.
 - No configuration, code under `taxsem/` or protocol file was changed; stages base and full still check OK, and no test
   split was opened again.

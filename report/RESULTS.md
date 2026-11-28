@@ -32,6 +32,9 @@ test splits were opened; they test nothing and are labelled as such.
 - **The vector norm matters more than the taxonomy on Amazon-Book.** D11 alone, which changes only the norm of the item
   vectors, raises LT by +6.7% (LightGCN) and +17.4% (SimGCL) there, more than TaxPrior without D11 with any prototype
   source, K-means included (T5).
+- **The 2×2 design (direction × norm; secondary, declared in advance):** the taxonomy direction and D11 each improve LT
+  and NC in every dataset and model, alone and on top of each other (all 48 intervals above zero, T10). The two add up
+  rather than overlap (descriptively), and their combination is the best of the four cells everywhere.
 - **Taxonomy sensitivity:** the sign of the primary contrasts is kept under a taxonomy built from fewer metadata
   releases, for every dataset and model (robust = 1).
 
@@ -105,6 +108,30 @@ it contains zero (T6 for LT and NC, with intervals).
   comes from the labels, not from the change of direction itself.
 - **D11 alone** is the largest single change on Amazon-Book and with SimGCL; with LightGCN on the two smaller datasets
   it is small (+0.8% and +0.5%).
+
+### The 2×2 design: direction × norm (T10)
+
+The protocol declares a 2×2 design as a secondary analysis (section 11): the TaxPrior direction change with the taxonomy
+labels (factor 1) crossed with D11, a change of the vector norm only (factor 2), at the leaf level. Relative difference
+on LT within the group (T10 gives the four cells, the intervals and the same table for NC):
+
+| Contrast | Amazon-Book LightGCN | Amazon-Book SimGCL | Video Games LightGCN | Video Games SimGCL | Arts-Crafts-Sewing LightGCN | Arts-Crafts-Sewing SimGCL |
+|---|---|---|---|---|---|---|
+| Direction − base | +1.2% ▲ | +0.3% ▲ | +5.7% ▲ | +3.2% ▲ | +6.1% ▲ | +3.3% ▲ |
+| D11 − base | +6.7% ▲ | +17.4% ▲ | +0.8% ▲ | +10.1% ▲ | +0.5% ▲ | +7.3% ▲ |
+| Direction, given D11: (D11 + direction) − D11 | +1.8% ▲ | +1.0% ▲ | +5.9% ▲ | +5.0% ▲ | +6.6% ▲ | +6.1% ▲ |
+| D11, given direction: (D11 + direction) − direction | +7.4% ▲ | +18.2% ▲ | +1.1% ▲ | +12.0% ▲ | +1.0% ▲ | +10.2% ▲ |
+
+- **Both factors help in every dataset and model, alone and on top of each other:** the 48 intervals of T10 (4
+  contrasts, 6 dataset-model cells, LT and NC within the group) all lie above zero.
+- **They do not cancel each other.** The direction change adds at least as much Recall@20 on top of D11 as on the base
+  model in all 12 rows of T10 (difference of differences from +0.00022 to +0.00597; descriptive only, with no interval
+  and no test, and not declared in advance). The combined cell is therefore the best of the four cells in every row.
+- **Their sizes differ by dataset and model:** D11 gives most with SimGCL and on Amazon-Book; the direction change gives
+  most with LightGCN on the two smaller datasets.
+- **Limits.** With K-means labels in place of the taxonomy, the combined cell is higher on Amazon-Book with LightGCN
+  (0.1242 against 0.1230, T5), so on that dataset the gain of the direction change is not specific to the taxonomy
+  (level (b) above).
 
 ## 6. Taxonomy level (RQ2), item groups (RQ3) and sensitivity
 

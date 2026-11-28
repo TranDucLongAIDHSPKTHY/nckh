@@ -55,6 +55,17 @@ Levels of conclusion (secondary analyses; "yes" when every 95% interval of the l
 | (b) beyond the behavioural signal (beats K-means, direction arm) | no / no | yes / yes | yes / yes |
 | (c) beyond the vector norm (D11 + TaxPrior beats D11 alone) | yes / yes | yes / yes | yes / yes |
 
+The 2×2 design, direction × norm (secondary, declared in advance; leaf level, taxonomy labels; relative difference on
+LT; ▲: the 95% interval is above zero; T10 in [`report/tables/tables.md`](report/tables/tables.md) gives the cells and
+NC):
+
+| Contrast | Amazon-Book LightGCN | Amazon-Book SimGCL | Video Games LightGCN | Video Games SimGCL | Arts-Crafts-Sewing LightGCN | Arts-Crafts-Sewing SimGCL |
+|---|---|---|---|---|---|---|
+| TaxPrior direction − base | +1.2% ▲ | +0.3% ▲ | +5.7% ▲ | +3.2% ▲ | +6.1% ▲ | +3.3% ▲ |
+| D11 − base | +6.7% ▲ | +17.4% ▲ | +0.8% ▲ | +10.1% ▲ | +0.5% ▲ | +7.3% ▲ |
+| TaxPrior direction, given D11 | +1.8% ▲ | +1.0% ▲ | +5.9% ▲ | +5.0% ▲ | +6.6% ▲ | +6.1% ▲ |
+| D11, given TaxPrior direction | +7.4% ▲ | +18.2% ▲ | +1.1% ▲ | +12.0% ▲ | +1.0% ▲ | +10.2% ▲ |
+
 In short:
 
 - The taxonomy beats a shuffled taxonomy everywhere, but on Amazon-Book the gain on LT is small (+0.8%, below the
@@ -64,6 +75,8 @@ In short:
 - By the rule declared in advance, the primary result is therefore **not replicated**: the advantage of K-means and
   D11 seen on Amazon-Book does not hold on Video Games and Arts-Crafts-Sewing, and it fails in the direction that
   favours the taxonomy.
+- In the 2×2 design, the taxonomy direction and the norm correction (D11) each help in every dataset and model, alone
+  and on top of each other (all 48 intervals of T10 above zero, LT and NC).
 - The best configuration in five of the six columns combines D11 with the taxonomy direction; with LightGCN on
   Amazon-Book the K-means direction is slightly higher (0.1242 against 0.1230).
 - The signs of the primary contrasts are unchanged under a taxonomy built from fewer metadata releases.

@@ -314,6 +314,37 @@ def main():
                 "section 11).",
                 "\"Leaf groups\": number of leaf groups under the main taxonomy → under the variant."])
 
+    # T10. The 2x2 design (direction x norm), declared in advance as a secondary analysis (protocol section 11)
+    factorial = (("2x2 leaf", "direction-base"), ("2x2", "d11-base"), ("2x2 leaf (c)", "direction_d11-d11"),
+                 ("2x2 leaf", "direction_d11-direction"))
+    for group in ("long_tail_1_10_within", "near_cold_1_5_within"):
+        column = "R20_" + group
+        rows = []
+        for ds in DATASETS:
+            for model in MODELS:
+                cells = [base_row(desc[ds], model), desc[ds][(model, "d11", "-", "-", THRESHOLD)],
+                         desc[ds][(model, "direction", "leaf", "real", THRESHOLD)],
+                         desc[ds][(model, "direction_d11", "leaf", "real", THRESHOLD)]]
+                contrasts = [second[ds][(model, analysis, contrast, group)] for analysis, contrast in factorial]
+                interaction = float(contrasts[2]["difference"]) - float(contrasts[0]["difference"])
+                rows.append([NAMES[ds], model] + ["{:.4f}".format(float(c[column])) for c in cells] +
+                            [relative_with_interval(c) for c in contrasts] + ["{:+.5f}".format(interaction)])
+        tables.add("T10-" + group.split("_")[0] + "_" + group.split("_")[1],
+                   "The 2×2 design, direction × norm (leaf level, taxonomy labels), {}".format(GROUPS[group]),
+                   ["Dataset", "Model", "Base", "+ D11", "+ TaxPrior direction", "+ D11 + TaxPrior direction",
+                    "Direction − base", "D11 − base", "Direction, given D11", "D11, given direction",
+                    "Difference of differences"], rows,
+                   ["The 2×2 design of protocol section 11, a secondary analysis declared in advance: factor 1 is the "
+                    "TaxPrior direction change with the taxonomy labels, factor 2 is D11 (a change of the vector norm "
+                    "only). Every w is chosen on validation (protocol section 8); in the combined cell D11 keeps the w "
+                    "of the D11 arm. Threshold 99.5%.",
+                    "Cells: Recall@20, means over the 5 seeds. Contrasts: paired per-user relative difference [95% "
+                    "bootstrap interval]; ▲ / ▼ / · as in table T6. \"Direction, given D11\" = (D11 + direction) − "
+                    "D11, which is level (c); \"D11, given direction\" = (D11 + direction) − direction.",
+                    "Difference of differences: [(D11 + direction) − D11] − [direction − base], in Recall@20; it is "
+                    "positive when the direction change adds more on top of D11 than on the base model. Descriptive "
+                    "only: no interval and no test (not declared in advance)."])
+
     # A1. Root source
     rows = []
     for ds in DATASETS:

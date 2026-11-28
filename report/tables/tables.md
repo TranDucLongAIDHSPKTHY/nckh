@@ -254,6 +254,36 @@ its prototype sources. Do not edit by hand: change the script and run it again.
 - Rows: {taxonomy − shuffled, taxonomy − K-means} × {leaf, level 2} × {LT (within), NC (within), overall}; the criterion rows are the leaf level and the two groups of the primary family (protocol section 11).
 - "Leaf groups": number of leaf groups under the main taxonomy → under the variant.
 
+## T10-long_tail. The 2×2 design, direction × norm (leaf level, taxonomy labels), LT (within)
+
+| Dataset | Model | Base | + D11 | + TaxPrior direction | + D11 + TaxPrior direction | Direction − base | D11 − base | Direction, given D11 | D11, given direction | Difference of differences |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Amazon-Book | LightGCN | 0.1133 | 0.1209 | 0.1146 | 0.1230 | +1.2% [+0.7%, +1.6%] ▲ | +6.7% [+6.0%, +7.5%] ▲ | +1.8% [+1.2%, +2.3%] ▲ | +7.4% [+6.6%, +8.2%] ▲ | +0.00083 |
+| Amazon-Book | SimGCL | 0.1262 | 0.1481 | 0.1265 | 0.1496 | +0.3% [+0.1%, +0.4%] ▲ | +17.4% [+16.2%, +18.6%] ▲ | +1.0% [+0.7%, +1.3%] ▲ | +18.2% [+17.0%, +19.4%] ▲ | +0.00113 |
+| Video Games | LightGCN | 0.1035 | 0.1044 | 0.1094 | 0.1106 | +5.7% [+4.0%, +7.3%] ▲ | +0.8% [+0.3%, +1.4%] ▲ | +5.9% [+4.4%, +7.5%] ▲ | +1.1% [+0.2%, +2.0%] ▲ | +0.00033 |
+| Video Games | SimGCL | 0.1135 | 0.1250 | 0.1172 | 0.1312 | +3.2% [+2.1%, +4.3%] ▲ | +10.1% [+8.1%, +12.1%] ▲ | +5.0% [+3.5%, +6.4%] ▲ | +12.0% [+9.9%, +14.1%] ▲ | +0.00262 |
+| Arts-Crafts-Sewing | LightGCN | 0.0709 | 0.0713 | 0.0752 | 0.0760 | +6.1% [+4.1%, +8.0%] ▲ | +0.5% [+0.1%, +0.9%] ▲ | +6.6% [+4.7%, +8.5%] ▲ | +1.0% [+0.6%, +1.4%] ▲ | +0.00041 |
+| Arts-Crafts-Sewing | SimGCL | 0.0866 | 0.0930 | 0.0895 | 0.0986 | +3.3% [+2.1%, +4.5%] ▲ | +7.3% [+5.5%, +9.2%] ▲ | +6.1% [+4.7%, +7.5%] ▲ | +10.2% [+8.3%, +12.2%] ▲ | +0.00277 |
+
+- The 2×2 design of protocol section 11, a secondary analysis declared in advance: factor 1 is the TaxPrior direction change with the taxonomy labels, factor 2 is D11 (a change of the vector norm only). Every w is chosen on validation (protocol section 8); in the combined cell D11 keeps the w of the D11 arm. Threshold 99.5%.
+- Cells: Recall@20, means over the 5 seeds. Contrasts: paired per-user relative difference [95% bootstrap interval]; ▲ / ▼ / · as in table T6. "Direction, given D11" = (D11 + direction) − D11, which is level (c); "D11, given direction" = (D11 + direction) − direction.
+- Difference of differences: [(D11 + direction) − D11] − [direction − base], in Recall@20; it is positive when the direction change adds more on top of D11 than on the base model. Descriptive only: no interval and no test (not declared in advance).
+
+## T10-near_cold. The 2×2 design, direction × norm (leaf level, taxonomy labels), NC (within)
+
+| Dataset | Model | Base | + D11 | + TaxPrior direction | + D11 + TaxPrior direction | Direction − base | D11 − base | Direction, given D11 | D11, given direction | Difference of differences |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Amazon-Book | LightGCN | 0.4069 | 0.4109 | 0.4195 | 0.4262 | +3.1% [+2.6%, +3.6%] ▲ | +1.0% [+0.4%, +1.5%] ▲ | +3.7% [+3.1%, +4.4%] ▲ | +1.6% [+1.0%, +2.2%] ▲ | +0.00266 |
+| Amazon-Book | SimGCL | 0.3823 | 0.4218 | 0.3871 | 0.4318 | +1.2% [+1.0%, +1.5%] ▲ | +10.3% [+9.1%, +11.5%] ▲ | +2.4% [+1.9%, +2.8%] ▲ | +11.5% [+10.3%, +12.7%] ▲ | +0.00517 |
+| Video Games | LightGCN | 0.1089 | 0.1103 | 0.1204 | 0.1225 | +10.6% [+7.9%, +13.2%] ▲ | +1.4% [+0.7%, +2.1%] ▲ | +11.0% [+8.7%, +13.4%] ▲ | +1.8% [+0.5%, +3.1%] ▲ | +0.00066 |
+| Video Games | SimGCL | 0.1244 | 0.1448 | 0.1307 | 0.1571 | +5.1% [+3.4%, +6.8%] ▲ | +16.4% [+13.6%, +19.3%] ▲ | +8.5% [+6.3%, +10.6%] ▲ | +20.2% [+17.2%, +23.2%] ▲ | +0.00597 |
+| Arts-Crafts-Sewing | LightGCN | 0.0722 | 0.0732 | 0.0810 | 0.0821 | +12.1% [+9.3%, +14.8%] ▲ | +1.3% [+0.8%, +1.9%] ▲ | +12.2% [+9.5%, +14.9%] ▲ | +1.4% [+0.9%, +2.0%] ▲ | +0.00022 |
+| Arts-Crafts-Sewing | SimGCL | 0.0884 | 0.1000 | 0.0940 | 0.1095 | +6.4% [+4.6%, +8.2%] ▲ | +13.1% [+10.7%, +15.5%] ▲ | +9.6% [+7.6%, +11.5%] ▲ | +16.5% [+13.9%, +19.0%] ▲ | +0.00391 |
+
+- The 2×2 design of protocol section 11, a secondary analysis declared in advance: factor 1 is the TaxPrior direction change with the taxonomy labels, factor 2 is D11 (a change of the vector norm only). Every w is chosen on validation (protocol section 8); in the combined cell D11 keeps the w of the D11 arm. Threshold 99.5%.
+- Cells: Recall@20, means over the 5 seeds. Contrasts: paired per-user relative difference [95% bootstrap interval]; ▲ / ▼ / · as in table T6. "Direction, given D11" = (D11 + direction) − D11, which is level (c); "D11, given direction" = (D11 + direction) − direction.
+- Difference of differences: [(D11 + direction) − D11] − [direction − base], in Recall@20; it is positive when the direction change adds more on top of D11 than on the base model. Descriptive only: no interval and no test (not declared in advance).
+
 ## A1. Appendix: the root source (one group with every valid item), threshold 99.5%
 
 | Dataset | Model | Arm | Recall@20 LT (within) | Recall@20 NC (within) | Recall@20 overall | Recall@20 LT | Recall@20 NC | Selected w: median [range] |
