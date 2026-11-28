@@ -486,6 +486,13 @@ reading of them. The readings, the secondary analyses and any analysis made afte
     first 12–27 MB after decompression are identical to the files used, and the gzip trailer gives the same size.
   - Real downloads checked by SHA-256: the four Amazon-Book files, and the 2018 Video Games metadata, interrupted after
     25 s and resumed (the server serves byte ranges).
+  - Completed after the commit of the script, into a temporary raw folder: ten files downloaded from the real sources
+    and installed with a matching SHA-256, namely the four Amazon-Book files, the four Video Games files (interactions,
+    metadata 2014, 2018, 2023) and the Arts-Crafts-Sewing interactions and 2014 metadata (downloaded as .gz and
+    decompressed to the 154,116,783-byte file used). A second run skipped the files present, `--check` verified them,
+    and no `.part`, `.tmp` or `.unverified` file was left. Not downloaded in full, for their size (about 7.6 GB at about
+    0.45 MB/s): the Amazon-Book metadata and the 2018 and 2023 Arts-Crafts-Sewing metadata, checked by their first
+    decompressed bytes and gzip trailer (above).
   - The 2014 files of the SNAP mirror (snap.stanford.edu) are another version (Video Games: 23,557,720 bytes against
     23,227,730) and are not used; the datarepo.eng.ucsd.edu mirror answers 404.
 - No frozen file was changed.
