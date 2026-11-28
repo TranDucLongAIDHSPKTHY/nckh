@@ -5,6 +5,11 @@ Built by `python scripts/make_tables.py` from the files in `results/` (test spli
 frozen item vectors of the base model (protocol sections 6–8); "taxonomy", "shuffled taxonomy", "K-means" and "root" are
 its prototype sources. Do not edit by hand: change the script and run it again.
 
+Training runs behind every table: 36 (LightGCN and SimGCL, 3 datasets, 5 seeds, plus the SimGCL tuning runs);
+0 of them hit the epoch cap (1,000 epochs; protocol section 5). Every metric of every configuration (Recall and
+NDCG at 10 and 20, every group and threshold) is in `results/<dataset>/statistics_descriptive.csv`; table A4 gives
+NDCG@20 of the main configurations.
+
 ## T1. Datasets, item groups and taxonomies
 
 | Dataset | Users | Items | Train / validation / test | NC items (1–5) | LT items (1–10) | Wm items (> 10) | Items without train | Leaves / level-2 groups | Taxonomy coverage | Test users with an LT / NC target |
@@ -333,3 +338,86 @@ its prototype sources. Do not edit by hand: change the script and run it again.
 | Arts-Crafts-Sewing | SimGCL | 95% | 0.0923 | 0.0866 | 0.0903 |
 
 - The threshold is the minimum overall Recall@20 on validation, relative to the base model, for a w to be a candidate (protocol section 8); 99.5% is the main threshold.
+
+## A3. Appendix: K-means n_init sensitivity (TaxPrior additive arm, threshold 99.5%)
+
+| Dataset | Model | Level | LT (within): K-means n_init 1 | n_init 2 | n_init 3 (main) | Taxonomy | NC (within): K-means n_init 1 | n_init 2 | n_init 3 (main) | Taxonomy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Amazon-Book | LightGCN | leaf | 0.1175 | 0.1177 | 0.1176 | 0.1142 | 0.4367 | 0.4379 | 0.4386 | 0.4153 |
+| Amazon-Book | LightGCN | level 2 | 0.1139 | 0.1139 | 0.1139 | 0.1133 | 0.4159 | 0.4163 | 0.4174 | 0.4106 |
+| Amazon-Book | LightGCN | leaf + parent | 0.1174 | 0.1174 | 0.1176 | 0.1139 | 0.4392 | 0.4382 | 0.4374 | 0.4132 |
+| Amazon-Book | SimGCL | leaf | 0.1298 | 0.1297 | 0.1297 | 0.1276 | 0.4030 | 0.4033 | 0.4038 | 0.3947 |
+| Amazon-Book | SimGCL | level 2 | 0.1282 | 0.1281 | 0.1282 | 0.1269 | 0.4060 | 0.4056 | 0.4067 | 0.3912 |
+| Amazon-Book | SimGCL | leaf + parent | 0.1305 | 0.1306 | 0.1306 | 0.1277 | 0.4191 | 0.4218 | 0.4204 | 0.3967 |
+| Video Games | LightGCN | leaf | 0.1086 | 0.1083 | 0.1085 | 0.1099 | 0.1184 | 0.1187 | 0.1189 | 0.1205 |
+| Video Games | LightGCN | level 2 | 0.1038 | 0.1040 | 0.1040 | 0.1043 | 0.1097 | 0.1097 | 0.1096 | 0.1104 |
+| Video Games | LightGCN | leaf + parent | 0.1079 | 0.1078 | 0.1079 | 0.1068 | 0.1159 | 0.1166 | 0.1166 | 0.1147 |
+| Video Games | SimGCL | leaf | 0.1172 | 0.1172 | 0.1172 | 0.1205 | 0.1314 | 0.1313 | 0.1313 | 0.1372 |
+| Video Games | SimGCL | level 2 | 0.1137 | 0.1136 | 0.1137 | 0.1163 | 0.1246 | 0.1244 | 0.1244 | 0.1302 |
+| Video Games | SimGCL | leaf + parent | 0.1161 | 0.1161 | 0.1166 | 0.1197 | 0.1285 | 0.1287 | 0.1291 | 0.1365 |
+| Arts-Crafts-Sewing | LightGCN | leaf | 0.0738 | 0.0739 | 0.0739 | 0.0742 | 0.0773 | 0.0775 | 0.0774 | 0.0790 |
+| Arts-Crafts-Sewing | LightGCN | level 2 | 0.0711 | 0.0710 | 0.0710 | 0.0714 | 0.0727 | 0.0724 | 0.0724 | 0.0728 |
+| Arts-Crafts-Sewing | LightGCN | leaf + parent | 0.0730 | 0.0731 | 0.0729 | 0.0731 | 0.0761 | 0.0763 | 0.0761 | 0.0778 |
+| Arts-Crafts-Sewing | SimGCL | leaf | 0.0902 | 0.0902 | 0.0903 | 0.0923 | 0.0944 | 0.0946 | 0.0947 | 0.1018 |
+| Arts-Crafts-Sewing | SimGCL | level 2 | 0.0872 | 0.0870 | 0.0870 | 0.0877 | 0.0891 | 0.0892 | 0.0892 | 0.0911 |
+| Arts-Crafts-Sewing | SimGCL | leaf + parent | 0.0898 | 0.0895 | 0.0894 | 0.0913 | 0.0934 | 0.0936 | 0.0935 | 0.0999 |
+
+- Recall@20; means over the 5 seeds and the 3 K-means seeds. The main control uses n_init = 3; n_init is not chosen by results (protocol section 6). A source with the same labels as another reuses its result.
+- Largest difference between the three n_init values of a row: 0.0005 on LT, 0.0027 on NC (within the group). The sign of taxonomy − K-means is the same for every n_init in every row.
+
+## A4. Appendix: NDCG@20 of the main configurations (leaf level, threshold 99.5%)
+
+| Dataset | Model | Configuration | NDCG@20 LT (within) | NDCG@20 NC (within) | NDCG@20 overall | NDCG@20 Wm | NDCG@20 LT | NDCG@20 NC |
+|---|---|---|---|---|---|---|---|---|
+| Amazon-Book | LightGCN | Base model | 0.0608 | 0.2124 | 0.0807 | 0.0867 | 0.00168 | 0.00017 |
+| Amazon-Book | LightGCN | + TaxPrior (taxonomy) | 0.0611 | 0.2158 | 0.0807 | 0.0867 | 0.00168 | 0.00016 |
+| Amazon-Book | LightGCN | + TaxPrior (shuffled taxonomy) | 0.0607 | 0.2124 | 0.0806 | 0.0866 | 0.00167 | 0.00017 |
+| Amazon-Book | LightGCN | + TaxPrior (K-means) | 0.0625 | 0.2272 | 0.0813 | 0.0872 | 0.00227 | 0.00028 |
+| Amazon-Book | LightGCN | + D11 | 0.0660 | 0.2168 | 0.0818 | 0.0850 | 0.01000 | 0.00387 |
+| Amazon-Book | LightGCN | + D11 + TaxPrior, direction (taxonomy) | 0.0670 | 0.2231 | 0.0817 | 0.0842 | 0.01230 | 0.00480 |
+| Amazon-Book | LightGCN | + D11 + TaxPrior, direction (shuffled taxonomy) | 0.0660 | 0.2168 | 0.0818 | 0.0850 | 0.01002 | 0.00386 |
+| Amazon-Book | LightGCN | + D11 + TaxPrior, direction (K-means) | 0.0674 | 0.2276 | 0.0815 | 0.0830 | 0.01509 | 0.00522 |
+| Amazon-Book | SimGCL | Base model | 0.0698 | 0.2110 | 0.0980 | 0.1043 | 0.00393 | 0.00074 |
+| Amazon-Book | SimGCL | + TaxPrior (taxonomy) | 0.0703 | 0.2170 | 0.0981 | 0.1044 | 0.00403 | 0.00077 |
+| Amazon-Book | SimGCL | + TaxPrior (shuffled taxonomy) | 0.0697 | 0.2108 | 0.0980 | 0.1043 | 0.00393 | 0.00074 |
+| Amazon-Book | SimGCL | + TaxPrior (K-means) | 0.0710 | 0.2198 | 0.0991 | 0.1053 | 0.00455 | 0.00095 |
+| Amazon-Book | SimGCL | + D11 | 0.0837 | 0.2373 | 0.1015 | 0.1018 | 0.02472 | 0.01276 |
+| Amazon-Book | SimGCL | + D11 + TaxPrior, direction (taxonomy) | 0.0844 | 0.2421 | 0.1015 | 0.1014 | 0.02583 | 0.01339 |
+| Amazon-Book | SimGCL | + D11 + TaxPrior, direction (shuffled taxonomy) | 0.0836 | 0.2369 | 0.1016 | 0.1020 | 0.02424 | 0.01251 |
+| Amazon-Book | SimGCL | + D11 + TaxPrior, direction (K-means) | 0.0838 | 0.2386 | 0.1014 | 0.1014 | 0.02557 | 0.01312 |
+| Video Games | LightGCN | Base model | 0.0472 | 0.0481 | 0.0799 | 0.0949 | 0.00519 | 0.00188 |
+| Video Games | LightGCN | + TaxPrior (taxonomy) | 0.0496 | 0.0527 | 0.0801 | 0.0951 | 0.00535 | 0.00214 |
+| Video Games | LightGCN | + TaxPrior (shuffled taxonomy) | 0.0471 | 0.0479 | 0.0799 | 0.0949 | 0.00517 | 0.00188 |
+| Video Games | LightGCN | + TaxPrior (K-means) | 0.0490 | 0.0515 | 0.0804 | 0.0952 | 0.00669 | 0.00248 |
+| Video Games | LightGCN | + D11 | 0.0475 | 0.0489 | 0.0801 | 0.0949 | 0.00616 | 0.00245 |
+| Video Games | LightGCN | + D11 + TaxPrior, direction (taxonomy) | 0.0498 | 0.0531 | 0.0800 | 0.0946 | 0.00697 | 0.00261 |
+| Video Games | LightGCN | + D11 + TaxPrior, direction (shuffled taxonomy) | 0.0474 | 0.0489 | 0.0801 | 0.0949 | 0.00607 | 0.00241 |
+| Video Games | LightGCN | + D11 + TaxPrior, direction (K-means) | 0.0485 | 0.0500 | 0.0800 | 0.0946 | 0.00730 | 0.00257 |
+| Video Games | SimGCL | Base model | 0.0523 | 0.0553 | 0.0889 | 0.1063 | 0.00274 | 0.00098 |
+| Video Games | SimGCL | + TaxPrior (taxonomy) | 0.0549 | 0.0605 | 0.0898 | 0.1073 | 0.00311 | 0.00139 |
+| Video Games | SimGCL | + TaxPrior (shuffled taxonomy) | 0.0522 | 0.0553 | 0.0889 | 0.1063 | 0.00275 | 0.00098 |
+| Video Games | SimGCL | + TaxPrior (K-means) | 0.0534 | 0.0576 | 0.0908 | 0.1083 | 0.00375 | 0.00152 |
+| Video Games | SimGCL | + D11 | 0.0588 | 0.0667 | 0.0943 | 0.1106 | 0.01242 | 0.00759 |
+| Video Games | SimGCL | + D11 + TaxPrior, direction (taxonomy) | 0.0609 | 0.0713 | 0.0941 | 0.1098 | 0.01422 | 0.00820 |
+| Video Games | SimGCL | + D11 + TaxPrior, direction (shuffled taxonomy) | 0.0587 | 0.0667 | 0.0943 | 0.1106 | 0.01241 | 0.00758 |
+| Video Games | SimGCL | + D11 + TaxPrior, direction (K-means) | 0.0592 | 0.0672 | 0.0942 | 0.1101 | 0.01372 | 0.00804 |
+| Arts-Crafts-Sewing | LightGCN | Base model | 0.0348 | 0.0353 | 0.0981 | 0.1323 | 0.00763 | 0.00396 |
+| Arts-Crafts-Sewing | LightGCN | + TaxPrior (taxonomy) | 0.0362 | 0.0380 | 0.0978 | 0.1315 | 0.00823 | 0.00430 |
+| Arts-Crafts-Sewing | LightGCN | + TaxPrior (shuffled taxonomy) | 0.0347 | 0.0354 | 0.0981 | 0.1322 | 0.00764 | 0.00397 |
+| Arts-Crafts-Sewing | LightGCN | + TaxPrior (K-means) | 0.0356 | 0.0370 | 0.0981 | 0.1315 | 0.00916 | 0.00491 |
+| Arts-Crafts-Sewing | LightGCN | + D11 | 0.0350 | 0.0357 | 0.0980 | 0.1319 | 0.00820 | 0.00442 |
+| Arts-Crafts-Sewing | LightGCN | + D11 + TaxPrior, direction (taxonomy) | 0.0371 | 0.0389 | 0.0981 | 0.1313 | 0.00955 | 0.00463 |
+| Arts-Crafts-Sewing | LightGCN | + D11 + TaxPrior, direction (shuffled taxonomy) | 0.0350 | 0.0358 | 0.0980 | 0.1319 | 0.00813 | 0.00439 |
+| Arts-Crafts-Sewing | LightGCN | + D11 + TaxPrior, direction (K-means) | 0.0352 | 0.0359 | 0.0980 | 0.1315 | 0.00900 | 0.00463 |
+| Arts-Crafts-Sewing | SimGCL | Base model | 0.0436 | 0.0446 | 0.1111 | 0.1523 | 0.00409 | 0.00146 |
+| Arts-Crafts-Sewing | SimGCL | + TaxPrior (taxonomy) | 0.0450 | 0.0489 | 0.1120 | 0.1526 | 0.00615 | 0.00268 |
+| Arts-Crafts-Sewing | SimGCL | + TaxPrior (shuffled taxonomy) | 0.0436 | 0.0447 | 0.1111 | 0.1523 | 0.00409 | 0.00146 |
+| Arts-Crafts-Sewing | SimGCL | + TaxPrior (K-means) | 0.0445 | 0.0465 | 0.1140 | 0.1555 | 0.00609 | 0.00271 |
+| Arts-Crafts-Sewing | SimGCL | + D11 | 0.0477 | 0.0510 | 0.1179 | 0.1539 | 0.02009 | 0.01411 |
+| Arts-Crafts-Sewing | SimGCL | + D11 + TaxPrior, direction (taxonomy) | 0.0498 | 0.0544 | 0.1171 | 0.1514 | 0.02329 | 0.01592 |
+| Arts-Crafts-Sewing | SimGCL | + D11 + TaxPrior, direction (shuffled taxonomy) | 0.0476 | 0.0509 | 0.1179 | 0.1539 | 0.02001 | 0.01406 |
+| Arts-Crafts-Sewing | SimGCL | + D11 + TaxPrior, direction (K-means) | 0.0479 | 0.0512 | 0.1173 | 0.1521 | 0.02210 | 0.01503 |
+
+- Means over the 5 seeds and the replicates. NDCG uses the IDCG of the group's own number of targets (protocol section 9).
+- In the additive arm at the leaf level, NDCG@20 orders the taxonomy against the shuffled taxonomy and against K-means in the same way as Recall@20, on LT and NC within the group, in every dataset and model.
+- Recall@10, Recall@20, NDCG@10 and NDCG@20 of every configuration, every group and every threshold are in results/<dataset>/statistics_descriptive.csv (means) and test_metrics.csv (per seed).

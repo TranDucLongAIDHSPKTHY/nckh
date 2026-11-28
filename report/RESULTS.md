@@ -41,8 +41,9 @@ test splits were opened; they test nothing and are labelled as such.
 ## 2. Runs and base models
 
 - 36 training runs (per dataset 5 LightGCN and 7 SimGCL runs: 3 tuning runs, the chosen one reused as seed 42, and 4
-  other seeds); none hit the cap of 1,000 epochs. SimGCL `ssl_lambda` chosen on validation: 0.5 on Amazon-Book, 0.1 on
-  Video Games and Arts-Crafts-Sewing (decision log, 28/11/2026).
+  other seeds); none hit the cap of 1,000 epochs (also stated at the head of `report/tables/tables.md`, as protocol
+  section 5 asks). SimGCL `ssl_lambda` chosen on validation: 0.5 on Amazon-Book, 0.1 on Video Games and
+  Arts-Crafts-Sewing (decision log, 28/11/2026).
 - Base models on the test split (T2): SimGCL is above LightGCN on overall Recall@20 on every dataset (Amazon-Book 0.1113
   against 0.0935) and on LT within the group (0.1262 against 0.1133); on NC within the group it is below LightGCN on
   Amazon-Book (0.3823 against 0.4069) and above it on the other two datasets. The contrasts below are paired per user
@@ -152,6 +153,12 @@ on LT within the group (T10 gives the four cells, the intervals and the same tab
   sign changes are outside the criterion (level 2 or overall) and are listed with their reading in T9.
 - **Selection threshold (A2).** With thresholds 98% and 95% instead of 99.5%, the taxonomy, shuffled and K-means values
   are unchanged on Amazon-Book and change by at most 0.0020 elsewhere.
+- **K-means n_init (A3; declared as a descriptive sensitivity, protocol section 6).** With n_init 1 or 2 instead of 3,
+  the K-means values change by at most 0.0005 on LT and 0.0027 on NC (within the group), and the sign of taxonomy −
+  K-means is the same for every n_init, at every level, in every dataset and model.
+- **NDCG (A4).** NDCG@20 orders the taxonomy against the shuffled taxonomy and against K-means as Recall@20 does
+  (additive arm, leaf level, LT and NC within the group) in every dataset and model. Every metric of every
+  configuration is in `results/<dataset>/statistics_descriptive.csv`.
 
 ## 7. Exploratory analyses after the test opening (not part of the protocol)
 

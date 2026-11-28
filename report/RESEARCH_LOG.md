@@ -455,5 +455,9 @@ reading of them. The readings, the secondary analyses and any analysis made afte
   are the secondary analyses declared in protocol section 11 and were computed by the statistics step; the table only
   reads them. Its "difference of differences" column is arithmetic on two of those contrasts, descriptive, with no
   interval, and was not declared in advance.
+- **Three reporting items of the protocol were added to the tables** after a check of the protocol against them: the
+  number of runs that hit the epoch cap, at the head of `report/tables/tables.md` (section 5: 0 of 36); the K-means
+  n_init sensitivity, table A3 (section 6, descriptive); NDCG@20 of the main configurations, table A4, with a pointer to
+  the CSV that holds every metric (section 9). They read the result files; no result was computed again.
 - No configuration, code under `taxsem/` or protocol file was changed; stages base and full still check OK, and no test
   split was opened again.

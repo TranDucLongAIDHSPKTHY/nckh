@@ -373,12 +373,83 @@ def main():
                ["The threshold is the minimum overall Recall@20 on validation, relative to the base model, for a w to "
                 "be a candidate (protocol section 8); 99.5% is the main threshold."])
 
+    # A3. K-means n_init sensitivity (protocol section 6: additive arm only, reported descriptively)
+    rows = []
+    spread = {"long_tail_1_10_within": 0.0, "near_cold_1_5_within": 0.0}
+    same_sign = True
+    for ds in DATASETS:
+        for model in MODELS:
+            for level in ("leaf", "level2", "leaf_parent"):
+                cells = []
+                for group in ("long_tail_1_10_within", "near_cold_1_5_within"):
+                    values = [float(desc[ds][(model, "additive", level, source, THRESHOLD)]["R20_" + group])
+                              for source in ("kmeans_n1", "kmeans_n2", "kmeans", "real")]
+                    spread[group] = max(spread[group], max(values[:3]) - min(values[:3]))
+                    same_sign &= len({values[3] > k for k in values[:3]}) == 1
+                    cells += ["{:.4f}".format(v) for v in values]
+                rows.append([NAMES[ds], model, LEVELS[level]] + cells)
+    tables.add("A3", "Appendix: K-means n_init sensitivity (TaxPrior additive arm, threshold 99.5%)",
+               ["Dataset", "Model", "Level", "LT (within): K-means n_init 1", "n_init 2", "n_init 3 (main)",
+                "Taxonomy", "NC (within): K-means n_init 1", "n_init 2", "n_init 3 (main)", "Taxonomy"], rows,
+               ["Recall@20; means over the 5 seeds and the 3 K-means seeds. The main control uses n_init = 3; n_init "
+                "is not chosen by results (protocol section 6). A source with the same labels as another reuses its "
+                "result.",
+                "Largest difference between the three n_init values of a row: {:.4f} on LT, {:.4f} on NC (within the "
+                "group). The sign of taxonomy − K-means is {} for every n_init in every row.".format(
+                    spread["long_tail_1_10_within"], spread["near_cold_1_5_within"],
+                    "the same" if same_sign else "NOT the same")])
+
+    # A4. NDCG@20 of the main configurations (the secondary metrics are reported in full in the CSV files)
+    configurations = [("Base model", ("base", "-", "-")), ("+ TaxPrior (taxonomy)", ("additive", "leaf", "real")),
+                      ("+ TaxPrior (shuffled taxonomy)", ("additive", "leaf", "shuffle")),
+                      ("+ TaxPrior (K-means)", ("additive", "leaf", "kmeans")), ("+ D11", ("d11", "-", "-")),
+                      ("+ D11 + TaxPrior, direction (taxonomy)", ("direction_d11", "leaf", "real")),
+                      ("+ D11 + TaxPrior, direction (shuffled taxonomy)", ("direction_d11", "leaf", "shuffle")),
+                      ("+ D11 + TaxPrior, direction (K-means)", ("direction_d11", "leaf", "kmeans"))]
+    rows = []
+    same_order = True                 # NDCG@20 orders the taxonomy against each control as Recall@20 does
+    for ds in DATASETS:
+        for model in MODELS:
+            for group in ("long_tail_1_10_within", "near_cold_1_5_within"):
+                for other in ("shuffle", "kmeans"):
+                    pair = [desc[ds][(model, "additive", "leaf", s, THRESHOLD)] for s in ("real", other)]
+                    same_order &= ((float(pair[0]["R20_" + group]) > float(pair[1]["R20_" + group])) ==
+                                   (float(pair[0]["N20_" + group]) > float(pair[1]["N20_" + group])))
+            for label, (arm, level, source) in configurations:
+                r = base_row(desc[ds], model) if arm == "base" else desc[ds][(model, arm, level, source, THRESHOLD)]
+                rows.append([NAMES[ds], model, label] + ["{:.4f}".format(float(r[c])) for c in (
+                    "N20_long_tail_1_10_within", "N20_near_cold_1_5_within", "N20_overall", "N20_warm_gt10")] +
+                    ["{:.5f}".format(float(r[c])) for c in ("N20_long_tail_1_10", "N20_near_cold_1_5")])
+    tables.add("A4", "Appendix: NDCG@20 of the main configurations (leaf level, threshold 99.5%)",
+               ["Dataset", "Model", "Configuration", "NDCG@20 LT (within)", "NDCG@20 NC (within)", "NDCG@20 overall",
+                "NDCG@20 Wm", "NDCG@20 LT", "NDCG@20 NC"], rows,
+               ["Means over the 5 seeds and the replicates. NDCG uses the IDCG of the group's own number of targets "
+                "(protocol section 9).",
+                "In the additive arm at the leaf level, NDCG@20 orders the taxonomy against the shuffled taxonomy and "
+                "against K-means {} as Recall@20, on LT and NC within the group, in every dataset and model.".format(
+                    "in the same way" if same_order else "NOT in the same way"),
+                "Recall@10, Recall@20, NDCG@10 and NDCG@20 of every configuration, every group and every threshold "
+                "are in results/<dataset>/statistics_descriptive.csv (means) and test_metrics.csv (per seed)."])
+
+    manifests = [json.loads(p.read_text(encoding="utf-8"))
+                 for p in sorted((ROOT / "log").glob("*/*/*/seed*/run_manifest.json"))]
+    trained = [m for m in manifests if not m.get("reused_from")]       # the SimGCL seed-42 runs reuse a tuning run
+    if not trained:
+        raise SystemExit("No run manifest in log/: the count of runs that hit the epoch cap needs the local runs.")
+    caps = sorted({int(m["params"]["max_epochs"]) for m in trained})
+    capped = sum(int(m["hit_cap"]) for m in trained)
     tables.write("""# Result tables
 
 Built by `python scripts/make_tables.py` from the files in `results/` (test split, opened once per dataset; see
 `report/RESEARCH_LOG.md`, 28/11/2026). Recall@20 throughout unless stated. TaxPrior is the taxonomy prior applied to the
 frozen item vectors of the base model (protocol sections 6–8); "taxonomy", "shuffled taxonomy", "K-means" and "root" are
-its prototype sources. Do not edit by hand: change the script and run it again.""")
+its prototype sources. Do not edit by hand: change the script and run it again.
+
+Training runs behind every table: {trained} (LightGCN and SimGCL, 3 datasets, 5 seeds, plus the SimGCL tuning runs);
+{capped} of them hit the epoch cap ({caps} epochs; protocol section 5). Every metric of every configuration (Recall and
+NDCG at 10 and 20, every group and threshold) is in `results/<dataset>/statistics_descriptive.csv`; table A4 gives
+NDCG@20 of the main configurations.""".format(trained=len(trained), capped=capped,
+                                             caps=", ".join("{:,}".format(c) for c in caps)))
     print("wrote", OUT / "tables.md")
 
 

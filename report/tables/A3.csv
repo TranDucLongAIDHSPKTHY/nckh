@@ -1,0 +1,19 @@
+Dataset,Model,Level,LT (within): K-means n_init 1,n_init 2,n_init 3 (main),Taxonomy,NC (within): K-means n_init 1,n_init 2,n_init 3 (main),Taxonomy
+Amazon-Book,LightGCN,leaf,0.1175,0.1177,0.1176,0.1142,0.4367,0.4379,0.4386,0.4153
+Amazon-Book,LightGCN,level 2,0.1139,0.1139,0.1139,0.1133,0.4159,0.4163,0.4174,0.4106
+Amazon-Book,LightGCN,leaf + parent,0.1174,0.1174,0.1176,0.1139,0.4392,0.4382,0.4374,0.4132
+Amazon-Book,SimGCL,leaf,0.1298,0.1297,0.1297,0.1276,0.4030,0.4033,0.4038,0.3947
+Amazon-Book,SimGCL,level 2,0.1282,0.1281,0.1282,0.1269,0.4060,0.4056,0.4067,0.3912
+Amazon-Book,SimGCL,leaf + parent,0.1305,0.1306,0.1306,0.1277,0.4191,0.4218,0.4204,0.3967
+Video Games,LightGCN,leaf,0.1086,0.1083,0.1085,0.1099,0.1184,0.1187,0.1189,0.1205
+Video Games,LightGCN,level 2,0.1038,0.1040,0.1040,0.1043,0.1097,0.1097,0.1096,0.1104
+Video Games,LightGCN,leaf + parent,0.1079,0.1078,0.1079,0.1068,0.1159,0.1166,0.1166,0.1147
+Video Games,SimGCL,leaf,0.1172,0.1172,0.1172,0.1205,0.1314,0.1313,0.1313,0.1372
+Video Games,SimGCL,level 2,0.1137,0.1136,0.1137,0.1163,0.1246,0.1244,0.1244,0.1302
+Video Games,SimGCL,leaf + parent,0.1161,0.1161,0.1166,0.1197,0.1285,0.1287,0.1291,0.1365
+Arts-Crafts-Sewing,LightGCN,leaf,0.0738,0.0739,0.0739,0.0742,0.0773,0.0775,0.0774,0.0790
+Arts-Crafts-Sewing,LightGCN,level 2,0.0711,0.0710,0.0710,0.0714,0.0727,0.0724,0.0724,0.0728
+Arts-Crafts-Sewing,LightGCN,leaf + parent,0.0730,0.0731,0.0729,0.0731,0.0761,0.0763,0.0761,0.0778
+Arts-Crafts-Sewing,SimGCL,leaf,0.0902,0.0902,0.0903,0.0923,0.0944,0.0946,0.0947,0.1018
+Arts-Crafts-Sewing,SimGCL,level 2,0.0872,0.0870,0.0870,0.0877,0.0891,0.0892,0.0892,0.0911
+Arts-Crafts-Sewing,SimGCL,leaf + parent,0.0898,0.0895,0.0894,0.0913,0.0934,0.0936,0.0935,0.0999
