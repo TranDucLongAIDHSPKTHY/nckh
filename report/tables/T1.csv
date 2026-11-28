@@ -1,0 +1,4 @@
+Dataset,Users,Items,Train / validation / test,NC items (1–5),LT items (1–10),Wm items (> 10),Items without train,Leaves / level-2 groups,Taxonomy coverage,Test users with an LT / NC target
+Amazon-Book,"52,643","91,599","2,129,799 / 277,332 / 576,977","1,785","30,352 (33%)","61,247",0,377 / 36,97.7%,"30,881 / 5,783"
+Video Games,"50,626","16,882","319,634 / 56,560 / 77,687","4,926","9,579 (57%)","7,297",6,242 / 20,99.6%,"11,772 / 5,693"
+Arts-Crafts-Sewing,"45,346","21,050","277,124 / 49,108 / 66,703","8,217","14,419 (68%)","6,618",13,429 / 22,97.5%,"17,025 / 9,425"

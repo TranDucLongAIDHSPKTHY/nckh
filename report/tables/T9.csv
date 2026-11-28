@@ -1,0 +1,7 @@
+Dataset,Variant,Model,Leaf groups,Coverage,"Sign kept, criterion rows","Sign kept, all rows",Robust,Readings of the rows whose sign changed
+Amazon-Book,releases_2018_2023,LightGCN,377 → 258,97.7% → 78.1%,4/4,10/12,1,"sign changed, also by the placebo: coverage effect (1); sign changed, unresolved (1)"
+Amazon-Book,releases_2018_2023,SimGCL,377 → 258,97.7% → 78.1%,4/4,12/12,1,–
+Video Games,release_2018,LightGCN,242 → 210,99.6% → 99.0%,4/4,11/12,1,"sign changed, unresolved (1)"
+Video Games,release_2018,SimGCL,242 → 210,99.6% → 99.0%,4/4,12/12,1,–
+Arts-Crafts-Sewing,release_2018,LightGCN,429 → 318,97.5% → 95.3%,4/4,10/12,1,"sign changed, also by the placebo: coverage effect (1); sign changed, unresolved (1)"
+Arts-Crafts-Sewing,release_2018,SimGCL,429 → 318,97.5% → 95.3%,4/4,11/12,1,"sign changed, not by the placebo: labels of the lost items (1)"

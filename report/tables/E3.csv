@@ -1,0 +1,7 @@
+Dataset,Model,LT items,Wm items
+Amazon-Book,LightGCN,0.248 ± 0.001 (chance 0.031),0.301 ± 0.001 (chance 0.036)
+Amazon-Book,SimGCL,0.257 ± 0.001 (chance 0.031),0.309 ± 0.001 (chance 0.036)
+Video Games,LightGCN,0.345 ± 0.003 (chance 0.035),0.477 ± 0.003 (chance 0.030)
+Video Games,SimGCL,0.356 ± 0.002 (chance 0.035),0.475 ± 0.002 (chance 0.030)
+Arts-Crafts-Sewing,LightGCN,0.147 ± 0.001 (chance 0.008),0.181 ± 0.001 (chance 0.007)
+Arts-Crafts-Sewing,SimGCL,0.159 ± 0.001 (chance 0.008),0.200 ± 0.001 (chance 0.007)

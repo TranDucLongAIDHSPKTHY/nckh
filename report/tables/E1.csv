@@ -1,0 +1,4 @@
+Dataset,Train interactions,Mean train interactions per item,Median,LT share of items,Share of train interactions on LT items,Items / leaves = items per leaf,Median leaf size (items),Median size of the leaf of an LT item,Mean Wm share of the leaf of an LT item
+Amazon-Book,"2,129,799",23.3,14,33%,11.5%,"89,514 / 377 = 237",41,"1,497",65%
+Video Games,"319,634",18.9,9,57%,17.1%,"16,803 / 242 = 69",21,302,39%
+Arts-Crafts-Sewing,"277,124",13.2,7,68%,28.4%,"20,517 / 429 = 48",25,88,30%
