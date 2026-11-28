@@ -1,0 +1,29 @@
+{
+  "test_amazon-book": {
+    "opened_at": "2026-11-28T03:19:10",
+    "status": "completed",
+    "protocol_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+    "selection_sha256": "2b12f10398bdeefee7de95447ba186053a7089304d34b89ea9ae78626a93f242",
+    "rerun_reason": null,
+    "history": [],
+    "completed_at": "2026-11-28T03:59:44"
+  },
+  "test_video-games": {
+    "opened_at": "2026-11-28T03:59:46",
+    "status": "completed",
+    "protocol_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+    "selection_sha256": "966ecca401a8a5bb7430d20f74de528b4174e923191c631c6641acccc3cb7ee7",
+    "rerun_reason": null,
+    "history": [],
+    "completed_at": "2026-11-28T04:13:25"
+  },
+  "test_arts-crafts-and-sewing": {
+    "opened_at": "2026-11-28T04:13:27",
+    "status": "completed",
+    "protocol_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+    "selection_sha256": "042bceee75a83bb324f1274cc6bba20f8929358bd6ee5ce68a52867a1cfbb9c6",
+    "rerun_reason": null,
+    "history": [],
+    "completed_at": "2026-11-28T04:28:39"
+  }
+}

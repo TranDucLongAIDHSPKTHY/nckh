@@ -17,3 +17,7 @@ data/processed/**
 log/
 results/smoke/
 *.pt
+# results: the per-user arrays (about 1.2 GB) and the step logs (they hold local paths) stay local;
+# the CSV, JSON and .sha256 files are committed
+results/**/*.npz
+results/**/*.log

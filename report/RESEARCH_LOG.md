@@ -384,3 +384,59 @@ both freeze stages still pass).
   Amazon-Book is about 2 s of negative sampling on the CPU and about 51 s of graph propagation on the GPU, so parallel
   workers could save at most about 2 s per epoch and would change the random stream of the sampler.
 - **Checks.** 52 tests pass on the CPU and the GPU; data rebuilt; both stages re-frozen (protocol section 13).
+
+## 28/11/2026 – Workflow finished; test splits opened; pre-registered outcomes
+
+This entry records the outcomes declared in advance (protocol section 11) as the workflow computed them; it gives no
+reading of them. The readings, the secondary analyses and any analysis made after the test splits were opened
+(labelled as such) are written separately.
+
+- **Run.** `scripts/run_all.sh` ran once from 25/11/2026 11:21 to 28/11/2026 05:06, without interruption, under the
+  frozen stages (base 6374a635…, full f7e3051a…).
+  - Training: 36 runs (per dataset 5 LightGCN and 7 SimGCL: 3 tuning runs, the chosen one reused as seed 42, and 4
+    other seeds); none hit the cap of 1,000 epochs. Completed epochs: LightGCN 320–489 (Amazon-Book), 228–294
+    (Video Games), 234–283 (Arts-Crafts-Sewing); SimGCL 46–51 for the five seeds of every dataset and 21–92 for the
+    tuning runs.
+  - SimGCL `ssl_lambda` chosen on validation: Amazon-Book 0.5, Video Games 0.1, Arts-Crafts-Sewing 0.1.
+  - Each test split was opened once, under protocol hash f7e3051a…, with no reopening (`results/test_registry.json`):
+    Amazon-Book 28/11/2026 03:19, Video Games 03:59, Arts-Crafts-Sewing 04:13. `python scripts/verify_results.py`
+    checks the committed result files against the hashes recorded at each opening.
+- **Primary family** (Amazon-Book, LightGCN, additive arm, leaf level, threshold 99.5%, Recall@20 ranked within the
+  group; paired per-user sign-flip test, 10,000 permutations, Holm correction over the 4 comparisons; 95% bootstrap
+  interval; values are means over the 5 seeds):
+
+  | Contrast | Group | Users | TaxPrior (real) | Control | Difference | Relative | 95% CI | p (Holm) | ≥ 2% |
+  |---|---|---|---|---|---|---|---|---|---|
+  | real − shuffle | LT | 30,881 | 0.1142 | 0.1133 | +0.00090 | +0.80% | [+0.00044, +0.00136] | 0.0004 | no |
+  | real − shuffle | NC | 5,783 | 0.4153 | 0.4071 | +0.00819 | +2.01% | [+0.00639, +0.01005] | 0.0004 | yes |
+  | real − K-means | LT | 30,881 | 0.1142 | 0.1176 | -0.00340 | -2.89% | [-0.00422, -0.00259] | 0.0004 | yes |
+  | real − K-means | NC | 5,783 | 0.4153 | 0.4386 | -0.02330 | -5.31% | [-0.02696, -0.01967] | 0.0004 | yes |
+
+  The four differences are different from zero after the Holm correction. The taxonomy is above the shuffles and
+  below K-means on both groups; the practical threshold of 2% is reached by real − shuffle on NC and by both
+  real − K-means differences (negative), not by real − shuffle on LT.
+- **Replication** (criteria of section 11, declared in advance):
+
+  | Dataset | Criterion | Group | Amazon-Book | This dataset | Met |
+  |---|---|---|---|---|---|
+  | Video Games | same sign, real − shuffle | LT | +0.00090 | +0.00644 | yes |
+  | Video Games | same sign, real − shuffle | NC | +0.00819 | +0.01217 | yes |
+  | Video Games | same sign, real − K-means | LT | -0.00340 | +0.00139 | no |
+  | Video Games | same sign, real − K-means | NC | -0.02330 | +0.00164 | no |
+  | Video Games | D11 ≥ taxonomy (additive, leaf) | LT | – | D11 0.1044, taxonomy 0.1099 | no |
+  | Arts-Crafts-Sewing | same sign, real − shuffle | LT | +0.00090 | +0.00352 | yes |
+  | Arts-Crafts-Sewing | same sign, real − shuffle | NC | +0.00819 | +0.00665 | yes |
+  | Arts-Crafts-Sewing | same sign, real − K-means | LT | -0.00340 | +0.00037 | no |
+  | Arts-Crafts-Sewing | same sign, real − K-means | NC | -0.02330 | +0.00156 | no |
+  | Arts-Crafts-Sewing | D11 ≥ taxonomy (additive, leaf) | LT | – | D11 0.0713, taxonomy 0.0742 | no |
+
+  Neither dataset meets every criterion: replicated = 0 on both (2 of 5 criteria met on each). The real − shuffle
+  differences have the sign of Amazon-Book; the real − K-means differences have the opposite sign (positive; three of
+  these four 95% intervals contain zero, see `results/<dataset>/statistics_contrasts.csv`), and D11 is below the
+  taxonomy on LT. The D11 row of `results/statistics_replication.csv` holds the taxonomy value in `reference_value` and
+  the D11 value in `value`.
+- **Taxonomy sensitivity:** robust = 1 for every dataset and model (the sign of real − shuffle and real − K-means is
+  kept under the variant taxonomy in every criterion row; `results/<dataset>/statistics_sensitivity.csv`).
+- **Files.** The CSV, JSON and `.sha256` files of `results/` are committed byte for byte (`.gitattributes`), because
+  the hashes recorded at the test openings were computed on those bytes (the CSV writer ends rows with CRLF). The
+  per-user arrays (`*.npz`, about 1.2 GB) and the step logs (they hold local paths) stay local, as `log/` does.

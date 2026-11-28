@@ -1,0 +1,34 @@
+{
+  "run_id": "test_arts-crafts-and-sewing",
+  "protocol_full_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+  "selection_sha256": "042bceee75a83bb324f1274cc6bba20f8929358bd6ee5ce68a52867a1cfbb9c6",
+  "test_csv_sha256": "ed84614bbeb3e72440af6e5682c1fc609b2c6cf98a2dd1c6a484b9279fcb53ad",
+  "registry_entry": {
+    "opened_at": "2026-11-28T04:13:27",
+    "status": "completed",
+    "protocol_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+    "selection_sha256": "042bceee75a83bb324f1274cc6bba20f8929358bd6ee5ce68a52867a1cfbb9c6",
+    "rerun_reason": null,
+    "history": [],
+    "completed_at": "2026-11-28T04:28:39"
+  },
+  "selection_sha256_main": "c3361dad69f2468312d4d016834b33d70c352f15cbc126ca7077497fe0d44525",
+  "taxonomy_sensitivity": {
+    "release_2018": {
+      "selection_sha256": "ed080b63af77825b437a0554dbe22476a057e8ada978158580ee45f91516ab45",
+      "test_csv_sha256": "d88ebeafc828fbc4e53f6c8057ff546b61a2cb0defb4e2d02a3640019ce33817"
+    },
+    "release_2018_placebo_s0": {
+      "selection_sha256": "c391826dbff891128d6f11a91e49203376507b8f5ab6236976d0b772edf7a556",
+      "test_csv_sha256": "ffb569088912bea5e211ad7f04f5f0d50b177db94fdb76b3f51a447b99b92da7"
+    },
+    "release_2018_placebo_s1": {
+      "selection_sha256": "0d920f508e90333cf74d3ae1bf034591fa5dde7a818debd3896fcd25fc5e40bf",
+      "test_csv_sha256": "f5de0a22f1a7beb27b8c310fc3d214505b8ca69acccd954f08867f7234a62c4c"
+    },
+    "release_2018_placebo_s2": {
+      "selection_sha256": "45f2fd5013a191f4829e32f1636249fa9495b0619f72465e4f38c9f2e5cb98a8",
+      "test_csv_sha256": "34ca49b204efdc87b1c165b10ccb862c77d24aed3fcb7e51eb5d70ac005a9d55"
+    }
+  }
+}

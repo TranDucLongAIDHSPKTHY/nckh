@@ -1,0 +1,11 @@
+dataset,reference_dataset,criterion,contrast,group,reference_value,value,met,replicated
+video-games,amazon-book,same sign,real-shuffle,long_tail_1_10_within,0.0009024873648902767,0.006436742825940035,1,0
+video-games,amazon-book,same sign,real-shuffle,near_cold_1_5_within,0.008190867660635372,0.012167253430585978,1,0
+video-games,amazon-book,same sign,real-kmeans,long_tail_1_10_within,-0.003396671232141876,0.0013924659958551818,0,0
+video-games,amazon-book,same sign,real-kmeans,near_cold_1_5_within,-0.023302120076669996,0.0016383892706264228,0,0
+video-games,amazon-book,D11 >= taxonomy on LT,d11 vs additive/leaf/real,long_tail_1_10_within,0.10985532155163456,0.10438332436115959,0,0
+arts-crafts-and-sewing,amazon-book,same sign,real-shuffle,long_tail_1_10_within,0.0009024873648902767,0.003519091904994989,1,0
+arts-crafts-and-sewing,amazon-book,same sign,real-shuffle,near_cold_1_5_within,0.008190867660635372,0.0066548642162435265,1,0
+arts-crafts-and-sewing,amazon-book,same sign,real-kmeans,long_tail_1_10_within,-0.003396671232141876,0.00036579726359462227,0,0
+arts-crafts-and-sewing,amazon-book,same sign,real-kmeans,near_cold_1_5_within,-0.023302120076669996,0.0015645312541864287,0,0
+arts-crafts-and-sewing,amazon-book,D11 >= taxonomy on LT,d11 vs additive/leaf/real,long_tail_1_10_within,0.0742450504626716,0.07126957089247837,0,0

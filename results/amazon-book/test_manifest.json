@@ -1,0 +1,34 @@
+{
+  "run_id": "test_amazon-book",
+  "protocol_full_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+  "selection_sha256": "2b12f10398bdeefee7de95447ba186053a7089304d34b89ea9ae78626a93f242",
+  "test_csv_sha256": "dfe73774a43c3ac7684d3d97b4c11c632c91ef55ba5063f7a2bfb6a2356bbd0c",
+  "registry_entry": {
+    "opened_at": "2026-11-28T03:19:10",
+    "status": "completed",
+    "protocol_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+    "selection_sha256": "2b12f10398bdeefee7de95447ba186053a7089304d34b89ea9ae78626a93f242",
+    "rerun_reason": null,
+    "history": [],
+    "completed_at": "2026-11-28T03:59:44"
+  },
+  "selection_sha256_main": "feeb214a59067d34398895b2e3e09443a9ec1b4e3d2419bdd88d64310175346d",
+  "taxonomy_sensitivity": {
+    "releases_2018_2023": {
+      "selection_sha256": "e82abf4597a9e65f1167f0b1805e54e3d63437705d1bd84efed78578844b11c9",
+      "test_csv_sha256": "aac997f98c7cb7c4340d9e9b4b9765f97d87c79ad43de9a6cdfad8c35274672d"
+    },
+    "releases_2018_2023_placebo_s0": {
+      "selection_sha256": "dbb42bdaa362d4abbdef3a5ce70e966ec0ada6f3a0205fe7b01ffb46bfedc056",
+      "test_csv_sha256": "ed2c49ae8a01b399ad769d1e7c525b72fc1be5f6ad201027aae6b28b4f1b9b56"
+    },
+    "releases_2018_2023_placebo_s1": {
+      "selection_sha256": "1b4a2bdf276c262f165e8a9090fab24684463c9eff812a4932eece66954a01b1",
+      "test_csv_sha256": "d994159af73e0177fc87ab3ec6b42372d5f18c70875f617053eed9c8a9aa9157"
+    },
+    "releases_2018_2023_placebo_s2": {
+      "selection_sha256": "18d5a37be5b59f37abce26dd94a196d6bda8b78d8a9a95a6041c2d4caed8ad7c",
+      "test_csv_sha256": "b62d9df0bae02238f4c5b84431fbceb333877e15ec45761fc6e993a5e6bab9b2"
+    }
+  }
+}

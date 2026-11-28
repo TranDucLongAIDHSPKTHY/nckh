@@ -1,0 +1,34 @@
+{
+  "run_id": "test_video-games",
+  "protocol_full_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+  "selection_sha256": "966ecca401a8a5bb7430d20f74de528b4174e923191c631c6641acccc3cb7ee7",
+  "test_csv_sha256": "eae8ef59500413136799ab94237da56a0142c2ea39e0680c91ca33cffa118eff",
+  "registry_entry": {
+    "opened_at": "2026-11-28T03:59:46",
+    "status": "completed",
+    "protocol_hash": "f7e3051aa2cf5e41bd02f1621703dd3edc3e5900f965c3e6df79387ab1d47084",
+    "selection_sha256": "966ecca401a8a5bb7430d20f74de528b4174e923191c631c6641acccc3cb7ee7",
+    "rerun_reason": null,
+    "history": [],
+    "completed_at": "2026-11-28T04:13:25"
+  },
+  "selection_sha256_main": "03be812b67ad124a504840b42090fb232c985ad32310b9e01299ed54554a495b",
+  "taxonomy_sensitivity": {
+    "release_2018": {
+      "selection_sha256": "c1abb2aee4e3ee205e3f5fea9952c0c4e2d2a6000eb37deb644b1f8af9f7fc4e",
+      "test_csv_sha256": "106141f7353b7aa79d81dc08c87cd22b9d535cb56528b98be39a63963dceebcc"
+    },
+    "release_2018_placebo_s0": {
+      "selection_sha256": "4e0be0e205c3f7cdc48d70920afa43ad30133428e1b8a11d430a839ce535e69b",
+      "test_csv_sha256": "b8be56b48567d6a7826e6ae16f84cb132e5dc5be6faee8edf27a8d849bf6e21c"
+    },
+    "release_2018_placebo_s1": {
+      "selection_sha256": "d334575a279d6537171aff39219a1918dfd96395f00ae839e1a5bad75d1ccadd",
+      "test_csv_sha256": "a74e01d743049230a90b2a82b78121626431f8c8f07180d12778b97ef7a42eb2"
+    },
+    "release_2018_placebo_s2": {
+      "selection_sha256": "1e51808ab136fad82fd1abc7797ebe3fe4b3268ed0a1b443016c7f44ba45660a",
+      "test_csv_sha256": "005b13ed46b9ae7304d389571053b5f306ca5ed910466fe7d9a2263918542d1f"
+    }
+  }
+}

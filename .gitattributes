@@ -4,3 +4,6 @@
 *.npz binary
 *.pt binary
 *.gz binary
+# The result files are kept byte for byte (the CSV writer ends rows with CRLF): their SHA-256 values were recorded when
+# each test split was opened (results/test_registry.json, results/*/test_manifest.json; python scripts/verify_results.py).
+results/** -text
